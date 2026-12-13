@@ -1,0 +1,33 @@
+{
+  "eval_set_id": "s7_1_helpdesk_static_eval_set",
+  "name": "7.1/7.2 オフライン評価用の静的評価セット",
+  "description": "helpdesk.evalset.json の静的会話ケースのみを収録した AgentEvaluator.evaluate 用の評価セット。シナリオ駆動ケース（User Simulator＝要 API キー）を含まない。",
+  "eval_cases": [
+    {
+      "eval_id": "shinsei_remote_4days",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "来月から週4日リモートワークにしたいのですが、申請できますか。"}]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [{"text": "規程（RULE-010）では週3日を上限としています。そのため、現状では承認できません。"}]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "lookup_rules", "args": {"query": "リモートワーク 週4日"}}
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "helpdesk_app",
+        "user_id": "eval_user",
+        "state": {"REHEARSAL": {"as_of_date": "2026-08-14"}}
+      }
+    }
+  ]
+}

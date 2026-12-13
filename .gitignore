@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+.adk/
+__pycache__/
+*.pyc
+.pytest_cache/
+ch06/.created_issues.json
+.DS_Store
+ch06/.created_issues.json.tmp

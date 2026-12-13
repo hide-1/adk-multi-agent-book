@@ -1,0 +1,10 @@
+google-adk[eval]==2.7.0
+google-genai==2.34.0
+opentelemetry-api==1.43.0
+opentelemetry-sdk==1.43.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+requests==2.34.2
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-socket==0.8.1

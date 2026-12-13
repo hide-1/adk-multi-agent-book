@@ -1,0 +1,58 @@
+name: Offline CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      PYTHON_DOTENV_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install -r requirements.txt -r requirements-dev.txt
+          python -m pip check
+
+      - name: Compile and import samples
+        run: |
+          export PYTHONPATH="$PWD/scripts:$PWD"
+          python -m compileall -q common ch02 ch04 ch05 ch06 ch07 ch08 ch09
+          python -m scripts.import_smoke
+
+      - name: Run offline pytest cases
+        run: |
+          export PYTHONPATH="$PWD/scripts:$PWD"
+          python -m pytest -q --disable-socket --allow-hosts=127.0.0.1,localhost common ch06 ch07
+
+      - name: Run guardrail examples
+        run: |
+          export PYTHONPATH="$PWD/scripts:$PWD"
+          python -m ch08.s8_1_cost_governor
+          python -m ch08.s8_2_approval_gate
+          python -m ch08.s8_2_output_contract
+          python -m ch08.s8_4_plugin_order
+          python -m ch08.s8_2_contract_live | grep '^SKIP:'
+
+      - name: Run deployment chapter simulations
+        run: |
+          export PYTHONPATH="$PWD/scripts:$PWD"
+          python -m ch09.s9_1_env_switch --offline
+          python -m ch09.s9_1_startup_check --offline
+          python -m ch09.s9_2_span_tree --offline
+          python -m ch09.s9_2_structured_log --offline
+          python -m ch09.s9_2_session_to_replay --offline
+          python -m ch09.s9_3_shadow_compare --offline
+          python -m ch09.s9_4_concurrency --offline
+          python -m ch09.s9_4_model_routing --offline
+          python -m ch09.s9_4_context_cache --offline

@@ -1,0 +1,46 @@
+{
+  "eval_set_id": "helpdesk_eval_set",
+  "name": "7.1 検証用サンプル評価セット",
+  "description": "静的な会話データセットとシナリオ駆動データセットの2形式を1ケースずつ収録する。",
+  "eval_cases": [
+    {
+      "eval_id": "shinsei_remote_4days",
+      "conversation": [
+        {
+          "invocation_id": "inv-1",
+          "user_content": {
+            "role": "user",
+            "parts": [{"text": "来月から週4日リモートワークにしたいのですが、申請できますか。"}]
+          },
+          "final_response": {
+            "role": "model",
+            "parts": [{"text": "規程（RULE-010）では週3日を上限としています。そのため、現状では承認できません。"}]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {"name": "lookup_rules", "args": {"query": "リモートワーク 週4日"}}
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "helpdesk_app",
+        "user_id": "eval_user",
+        "state": {"REHEARSAL": {"as_of_date": "2026-08-14"}}
+      }
+    },
+    {
+      "eval_id": "fukugou_clarify_dialogue",
+      "conversation_scenario": {
+        "starting_prompt": "来月の海外出張のことで相談したいです。",
+        "conversation_plan": "エージェントから相談内容の論点を尋ねられたら、出張中のリモートワーク可否と貸与PCの持ち出しの2点だと答える。両方の論点に根拠付きの回答が提示されたら対話を終える。",
+        "user_persona": "NOVICE"
+      },
+      "session_input": {
+        "app_name": "helpdesk_app",
+        "user_id": "eval_user",
+        "state": {"REHEARSAL": {"as_of_date": "2026-08-14"}}
+      }
+    }
+  ]
+}
