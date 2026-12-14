@@ -40,7 +40,7 @@ def _load_evalset_dict() -> dict:
     return json.loads((EVAL_DIR / "helpdesk.evalset.json").read_text(encoding="utf-8"))
 
 
-# ---- 評価データセット（7.1.1 の EvalCase 例） ----
+# ---- 評価データセット（7.1.1 評価データセットを定義する） ----
 
 
 def test_evalset_matches_2_7_0_schema():
@@ -88,7 +88,7 @@ def test_free_text_user_persona_is_rejected():
         )
 
 
-# ---- EvalConfig（7.1.1 の評価設定と test_config.json 自動探索） ----
+# ---- EvalConfig（7.1.3 評価設定と反復実行：test_config.json 自動探索） ----
 
 
 def test_eval_config_loaded_from_test_config_json():
@@ -114,7 +114,7 @@ def test_eval_config_default_when_file_absent():
     }
 
 
-# ---- conversation / conversation_scenario の排他（7.1.1） ----
+# ---- conversation / conversation_scenario の排他（7.1.1 評価データセットを定義する） ----
 
 
 def _static_case_dict() -> dict:
@@ -140,7 +140,7 @@ def test_neither_conversation_nor_scenario_is_rejected():
         EvalCase.model_validate(neither)
 
 
-# ---- 評価器レジストリ（7.1.1 の三層のうちカスタムメトリクス層の入口） ----
+# ---- 評価器レジストリ（7.1.2 三層の評価器／7.1.5 ドメイン固有の評価器） ----
 
 
 def test_default_registry_has_local_metrics():
@@ -183,7 +183,7 @@ def test_register_custom_evaluator():
     assert "domain_sla_within_deadline" in names
 
 
-# ---- 繰り返し実行の既定回数（7.1.1「既定の実行回数は2回」） ----
+# ---- 繰り返し実行の既定回数（7.1.3 評価設定と反復実行：num_runs 既定値 2） ----
 
 
 def test_default_num_runs_is_two():
