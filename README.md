@@ -1,14 +1,15 @@
-# マルチエージェントシステム ― ADKで実践するAIチームの構築と運用
+# 実践 マルチエージェントシステム
 
-技術評論社刊『マルチエージェントシステム ― ADKで実践するAIチームの構築と運用』の読者向けサンプルです。[書籍サポートページ](https://gihyo.jp/book/2027/978-4-297-16099-9/support)
+技術評論社刊『実践 マルチエージェントシステム ──Google ADKで実現するAIチームの設計地図』の読者向けサンプルコード集です。[書籍サポートページ](https://gihyo.jp/book/2027/978-4-297-16099-9/support)
 
 ## 動作環境
 
-Python 3.12 を推奨します。動作確認と CI には Python 3.12 と `google-adk==2.7.0` を使います。Python 3.10 は ADK のメタデータ上の下限で、このサンプルでは未検証です。`requirements-dev.txt` の固定版には Python 3.11 以上が必要です。
+- **動作確認済み環境**: Python 3.12 / `google-adk==2.7.0`
+- テストやオフライン検証まで動かす場合は、開発用依存パッケージ（`requirements-dev.txt`）もあわせて導入してください。
 
 ## クイックスタート
 
-サポートページから配布リポジトリを開き、コピーしたクローン URL を `REPOSITORY_URL` に設定します。以下は Bash を使う例です。
+サポートページから配布リポジトリを開き、クローン URL を `REPOSITORY_URL` に設定して手元に取得します（以下は Bash の例です）。
 
 ```bash
 git clone "$REPOSITORY_URL" adk-book-samples
@@ -19,18 +20,30 @@ python -m pip install -r requirements.txt
 cp .env.example .env
 ```
 
-テストも動かす場合は `python -m pip install -r requirements-dev.txt` を実行します。
-`.env` の `GOOGLE_API_KEY` に Google AI Studio の API キーを設定し、次を実行します。
+テストも実行する場合は、続けて開発用依存パッケージを導入します。
+
+```bash
+python -m pip install -r requirements-dev.txt
+```
+
+`.env` の `GOOGLE_API_KEY` に Google AI Studio の API キーを設定したら、最初のサンプルを実行してみましょう。
 
 ```bash
 python -m ch02.s2_3_sequential
 ```
 
-すべてのコマンドはリポジトリ直下から実行します。Python が `common` と `chNN` を見つけ、評価 CLI も表に示したルート相対パスからデータを読み込めます。
+すべてのコマンドは**リポジトリ直下**から実行してください。リポジトリ直下を起点にすることで、`common` や各章のモジュール、評価データへの相対パスがそのまま解決されます。
 
 ## サンプル一覧
 
-**Off** はキー不要、**Key** は Gemini API キー、**Srch** は Google Search の実行、**GH** は GitHub トークンとテスト用リポジトリが前提です。Off のテストにはループバックを使うものがあります。第1章・第3章など、配布用コードがない章は収録していません。
+コード例のある第2章・第4章〜第9章のサンプルを収録しています（概念・設計解説が中心の第1章・第3章は本文を参照してください）。
+
+前提記号の意味は次のとおりです。
+
+- **Off**: API キー・外部通信不要（一部テストではローカルのループバック通信を使用）
+- **Key**: Gemini API キー（`GOOGLE_API_KEY`）が必要
+- **Srch**: Google Search グラウンディングを実行
+- **GH**: GitHub トークン（`GITHUB_TOKEN`）と専用テスト用リポジトリ（`TICKET_REPO`）が必要
 
 | 章 | 節 | ファイル | 前提 |
 | --- | --- | --- | --- |
@@ -71,12 +84,13 @@ python -m ch02.s2_3_sequential
 | [第9章](ch09/README.md) | 9.1 環境切り替えと起動時検査 | [s9_1_env_switch.py](ch09/s9_1_env_switch.py)、[s9_1_startup_check.py](ch09/s9_1_startup_check.py) | Off |
 | 第9章 | 9.2 トレース・ログ・リプレイ | [s9_2_span_tree.py](ch09/s9_2_span_tree.py)、[s9_2_structured_log.py](ch09/s9_2_structured_log.py)、[s9_2_session_to_replay.py](ch09/s9_2_session_to_replay.py) | Off または Key |
 | 第9章 | 9.3 シャドー比較 | [s9_3_shadow_compare.py](ch09/s9_3_shadow_compare.py) | Off または Key |
-| 第9章 | 9.4 同時実行・モデル振り分け・キャッシュ | [s9_4_concurrency.py](ch09/s9_4_concurrency.py)、[s9_4_model_routing.py](ch09/s9_4_model_routing.py)、[s9_4_context_cache.py](ch09/s9_4_context_cache.py) | Off または Key |
+| 第9章 | 9.4 同時実行・キャッシュ | [s9_4_concurrency.py](ch09/s9_4_concurrency.py)、[s9_4_context_cache.py](ch09/s9_4_context_cache.py) | Off または Key |
+| 第9章 | 9.4 モデル振り分けと費用試算 | [s9_4_model_routing.py](ch09/s9_4_model_routing.py) | Off（`--offline` 前提） |
 | 第9章 | 9.2〜9.4 共通ヘルプデスク | [_helpdesk.py](ch09/_helpdesk.py) | Off または Key |
 
 ### 章をまたぐ依存関係
 
-左側のモジュールを右側が参照します。第7章は独立した固定応答モデルを使います。
+右側の章が左側のモジュールを参照しています（第7章は独立した固定応答モデルを使用します）。
 
 ```text
 common               ← ch02, ch04, ch05, ch06, ch08, ch09
@@ -85,29 +99,37 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 
 ## 実行時の注意点
 
-- ADK 2.7.0 では `SequentialAgent`、`ParallelAgent`、`LoopAgent` を使う例で `DeprecationWarning` が出る場合があります。
-- 第2章のモデルは `LAB_MODEL` で変更できます。既定値は `gemini-2.5-flash` です。第4〜6章のモデルを変える場合は、スクリプトの `model=` に指定した文字列を書き換えます。
-- API 利用料は実行者の負担です。第6章のサンプルは GitHub に実際の Issue を作成します。Issues を有効にした専用のテスト用リポジトリで、架空のデータを使ってください。準備と片付けは第6章の README に従ってください。
+- **ADK 2.7.0 の非推奨警告**: `SequentialAgent`・`ParallelAgent`・`LoopAgent` を使うサンプルでは実行時に `DeprecationWarning` が表示されることがあります。ADK 2.7.0 の仕様によるもので、動作に影響はありません。
+- **API キーの環境変数名**: API キーは `GOOGLE_API_KEY` に統一してください。共通ハーネスはリポジトリ直下の `.env` を読み込みますが、同じ変数がシェル環境に設定されている場合はシェル側が優先されます。
+- **既定モデルとモデル提供状況**:
+  - Gemini API を呼び出すオンライン実行例の既定モデルは主に `gemini-2.5-flash` です（第9章 9.4 の軽量側は本文の `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替えています。第7章は固定応答モデルを使います）。別モデルで試したい場合は、第2章は環境変数 `LAB_MODEL` で、第4〜6章・第8〜9章は各スクリプトのモデル指定を書き換えて実行してください（第9章 9.4 の変更方法は [第9章 README](ch09/README.md) を参照してください）。
+  - 利用経路によって 2.5 系モデルの提供状況が異なります。
+    - **Vertex AI**: `gemini-2.5-flash`・`gemini-2.5-flash-lite` ともに 2026年10月20日に廃止されています。利用可能な後継モデルへ読み替えてください。
+    - **Gemini API（Google AI Studio）**: `gemini-2.5-flash-lite` は過去に 2.5 系を利用した環境向けの提供となっており、`gemini-2.5-flash` は 2026年12月1日から `gemini-3.5-flash-lite` へ転送されます。
+- **API 利用料と第6章の実行先**: API 利用料は実行者の負担となります。第6章のサンプルは GitHub に実際の Issue を作成するため、Issues を有効にした専用のテスト用リポジトリを用意し、架空のデータで試してください（準備と片付けの手順は [第6章 README](ch06/README.md) を参照してください）。
 
-### 本文との対応
+## 本文との対応・主な違い
 
-| 節 | 配布サンプルでの扱い |
+各章の詳しい補足は、それぞれの章の `README.md` にまとめています。
+
+| 節 | サンプルでの扱い |
 | --- | --- |
-| 4.3 | `s4_3b_retry.py` は `RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0)` と Plugin の `max_retries=3` を指定します。再試行を観察するための設定値です。 |
-| 5.4 | 本文の `router` に対応する再試行例のエージェント名は `router2` です。 |
-| 5.5 | 初版の `helpdesk_agent` を第9章でも使います。分類指示の改善は `make_helpdesk_v2()` で試せます。 |
-| 7.1 | 直下からの評価データは `ch07/eval/helpdesk.evalset.json`（静的・シナリオ各1件）と `ch07/eval/helpdesk_static.evalset.json`（静的1件）です。`ch07.helpdesk_app` は固定応答の単一エージェントです。Python からの評価は `num_runs=1` で実行し、既定値の2は別テストで確認します。 |
-| 7.2 | `helpdesk.agents.build_helpdesk` の配線は `s7_2_wiring.py` の最小ビルダーで確かめられます。`mock_ticket_service` と `reception` は本文の E2E 設計例です。 |
-| 7.4 | `incident_misroute_0712` と `HELPDESK_LLM_BACKEND` は本文の設計例です。配布テストは静的ケースと固定応答モデルを使います。 |
-| 7.5 | リプレイに関係する Plugin の順序は、テスト用ツールで失敗を起こして確認します。 |
-| 8.1・8.2 | 費用の計算には例示用の単価と模擬イベントを使います。承認イベントの例はメモリ上のリストを更新します。 |
-| 9.1 | Cloud Run へのデプロイ手順は本文を参照してください。ここでは環境と起動時検査をローカルで試せます。 |
-| 9.2 | `s9_2_span_tree.py` では、ループを検出したときの `loop_stop_reason()` の戻り値に、ループ内の LLM 呼び出し回数 `llm_calls` を追加しています。 |
-| 9.4 | 軽量モデルは、本文では `gemini-2.5-flash-lite` としていますが、執筆期間中に非推奨となり使えなくなったため、`s9_4_model_routing.py` では検証済みの `gemini-3.5-flash-lite` に置き換えています。仮単価と試算額は共通で、全役割に高性能モデルを使うと3.45円、役割別に振り分けると1.69円です。 |
+| 4.1 | 本文の `adk create` 例にある `<YOUR_API_KEY>` はプレースホルダ表記です。手元では `--api_key` を省いて実行し、対話プロンプトで `1. Google AI` を選んで API キーを入力して作成してください（作成後は生成された `.env` で変更できます）。 |
+| 4.3 | `s4_3b_retry.py` では再試行の挙動を手元で観察しやすいよう、`RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0)` と Plugin の `max_retries=3` を設定しています。 |
+| 5.4 | 再試行例のエージェント名は、同ファイル内の別シナリオと区別するため `router2` としています（本文では `router`）。 |
+| 5.5 | 初版の `helpdesk_agent` は第9章でも再利用します。分類指示を改善した構成は `make_helpdesk_v2()` で試せます。 |
+| 7.1 | 評価データはリポジトリ直下から `ch07/eval/helpdesk.evalset.json`（静的・シナリオ各1件）と `ch07/eval/helpdesk_static.evalset.json`（静的1件）を指定します。`ch07.helpdesk_app` は固定応答の単一エージェントです。Python からの評価は `num_runs=1` で実行し、既定値 2 は別テストで確認しています。 |
+| 7.2 | `helpdesk.agents.build_helpdesk` の配線確認は `s7_2_wiring.py` の最小ビルダーで再現しています。`mock_ticket_service` と `reception` は本文の E2E 設計例です。 |
+| 7.4 | `incident_misroute_0712`・`HELPDESK_LLM_BACKEND`・夜間全量評価 YAML は本文の設計例です。このリポジトリの CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）は push / PR 時のオフライン検証を担います。 |
+| 7.5 | リプレイに関わる Plugin の順序は、テスト用ツールで失敗を発生させて確認します。 |
+| 8.1・8.2 | コスト計算は例示用の単価と模擬イベントによる試算、承認イベントの例はメモリ上のリスト更新で動作を確認します。 |
+| 9.1〜9.4 | Google Cloud へのデプロイや Cloud Logging / Cloud Run の運用設定は本文を参照してください。このリポジトリでは環境切替・起動時検査・トレース・構造化ログ・シャドー比較・同時実行・モデル振り分け・キャッシュをローカルで試せます。 |
+| 9.2 | `s9_2_span_tree.py` の `loop_stop_reason()` は、本文の返却値に加えてループ内の LLM 呼び出し回数 `llm_calls` も返します。 |
+| 9.4 | `s9_4_model_routing.py` では本文の軽量モデル `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替え、高性能モデルに `gemini-2.5-flash` を割り当てています。Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` へ転送されるため、現行コードでの役割別比較・費用試算（全役割高性能 3.45円 vs 役割別 1.69円）は `--offline` 実行を前提としています。 |
 
 ## オフラインテスト
 
-リポジトリ直下の Bash で実行します。CI は依存の導入後に `PYTHONPATH` から `scripts/sitecustomize.py` を読み込み、Python の外向きソケット通信を遮断します。pytest では pytest-socket も使い、テスト用のループバック接続を許可します。
+API キーなしで、リポジトリ全体のオフライン検証を一括実行できます。CI（[.github/workflows/ci.yml](.github/workflows/ci.yml)）と同じく、`scripts/sitecustomize.py` と `pytest-socket` で外部への通信を遮断した状態で検証します（ローカルのループバック接続のみ許可）。
 
 ```bash
 python -m pip install -r requirements.txt -r requirements-dev.txt
@@ -143,4 +165,4 @@ python -m pip check
 
 ## ライセンス
 
-サンプルは Apache License 2.0 の条項に従い、現状有姿かつ無保証で提供します。[LICENSE](LICENSE)
+サンプルコードは Apache License 2.0 のもとで提供します（[LICENSE](LICENSE)）。

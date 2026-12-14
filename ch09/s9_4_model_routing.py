@@ -35,7 +35,7 @@ ROLE_OF = {
 }
 ROUTING = {name: model for name, (_, model) in ROLE_OF.items()}
 
-# 第1章2節の仮置き単価（円 / 100万トークン）。軽量側は同表どおり高性能の 1/5 で、実勢価格ではない。
+# 第1章5節の仮置き単価（円 / 100万トークン）。軽量側は同表どおり高性能の 1/5 で、実勢価格ではない。
 PRICE_PER_1M = {HEAVY_MODEL: {"input": 1000, "output": 5000}, LIGHT_MODEL: {"input": 200, "output": 1000}}
 
 
