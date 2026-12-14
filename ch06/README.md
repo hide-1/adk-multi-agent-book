@@ -18,7 +18,7 @@
 ### 本文からの整理ポイント
 
 - 本文の 6.4・6.6 に分かれて登場する GitHub API 呼び出し・認証・設定読み込みは、共通モジュール [`_tickets.py`](_tickets.py) にまとめています。
-- `get_ticket` は HTTP 200（404 を含む）を判定して本文の先頭 500 文字までを取得し、`create_ticket` は HTTP 201 を確認したうえで本文末尾に識別用 HTML コメント（`run_id`・`nonce`）を付け、`ch06/.created_issues.json` に起票記録を残します。
+- `get_ticket` は HTTP 200 で本文の先頭 500 文字までを取得し、HTTP 404 の場合は専用の未検出エラーを返します。`create_ticket` は POST 送信前に本文末尾へ識別用 HTML コメント（`run_id`・`nonce`）を付与し、HTTP 201 を確認したあとに Issue 番号などの起票記録を `ch06/.created_issues.json` に保存します。
 - `s6_6_itsm.py` の照会担当は 6.4 の `ticket_agent` 定義を再利用しており、一次受付（`make_helpdesk()`）に組み込む際は ADK の親エージェント制約に合わせて同設定の別インスタンスを生成しています。
 
 ## 準備

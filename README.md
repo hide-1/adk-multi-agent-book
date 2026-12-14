@@ -84,7 +84,8 @@ python -m ch02.s2_3_sequential
 | [第9章](ch09/README.md) | 9.1 環境切り替えと起動時検査 | [s9_1_env_switch.py](ch09/s9_1_env_switch.py)、[s9_1_startup_check.py](ch09/s9_1_startup_check.py) | Off |
 | 第9章 | 9.2 トレース・ログ・リプレイ | [s9_2_span_tree.py](ch09/s9_2_span_tree.py)、[s9_2_structured_log.py](ch09/s9_2_structured_log.py)、[s9_2_session_to_replay.py](ch09/s9_2_session_to_replay.py) | Off または Key |
 | 第9章 | 9.3 シャドー比較 | [s9_3_shadow_compare.py](ch09/s9_3_shadow_compare.py) | Off または Key |
-| 第9章 | 9.4 同時実行・モデル振り分け・キャッシュ | [s9_4_concurrency.py](ch09/s9_4_concurrency.py)、[s9_4_model_routing.py](ch09/s9_4_model_routing.py)、[s9_4_context_cache.py](ch09/s9_4_context_cache.py) | Off または Key |
+| 第9章 | 9.4 同時実行・キャッシュ | [s9_4_concurrency.py](ch09/s9_4_concurrency.py)、[s9_4_context_cache.py](ch09/s9_4_context_cache.py) | Off または Key |
+| 第9章 | 9.4 モデル振り分けと費用試算 | [s9_4_model_routing.py](ch09/s9_4_model_routing.py) | Off（`--offline` 前提） |
 | 第9章 | 9.2〜9.4 共通ヘルプデスク | [_helpdesk.py](ch09/_helpdesk.py) | Off または Key |
 
 ### 章をまたぐ依存関係
@@ -101,7 +102,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 - **ADK 2.7.0 の非推奨警告**: `SequentialAgent`・`ParallelAgent`・`LoopAgent` を使うサンプルでは実行時に `DeprecationWarning` が表示されることがあります。ADK 2.7.0 の仕様によるもので、動作に影響はありません。
 - **API キーの環境変数名**: API キーは `GOOGLE_API_KEY` に統一してください。共通ハーネスはリポジトリ直下の `.env` を読み込みますが、同じ変数がシェル環境に設定されている場合はシェル側が優先されます。
 - **既定モデルとモデル提供状況**:
-  - 各章のサンプルは本文に合わせて既定モデルを `gemini-2.5-flash` としています。別モデルで試したい場合は、第2章は環境変数 `LAB_MODEL` で、第4〜6章・第8〜9章は各スクリプトのモデル指定を書き換えて実行してください。
+  - Gemini API を呼び出すオンライン実行例の既定モデルは主に `gemini-2.5-flash` です（第9章 9.4 の軽量側は本文の `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替えています。第7章は固定応答モデルを使います）。別モデルで試したい場合は、第2章は環境変数 `LAB_MODEL` で、第4〜6章・第8〜9章は各スクリプトのモデル指定を書き換えて実行してください（第9章 9.4 の変更方法は [第9章 README](ch09/README.md) を参照してください）。
   - 利用経路によって 2.5 系モデルの提供状況が異なります。
     - **Vertex AI**: `gemini-2.5-flash`・`gemini-2.5-flash-lite` ともに 2026年10月20日に廃止されています。利用可能な後継モデルへ読み替えてください。
     - **Gemini API（Google AI Studio）**: `gemini-2.5-flash-lite` は過去に 2.5 系を利用した環境向けの提供となっており、`gemini-2.5-flash` は 2026年12月1日から `gemini-3.5-flash-lite` へ転送されます。
@@ -113,7 +114,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 
 | 節 | サンプルでの扱い |
 | --- | --- |
-| 4.1 | 本文の `adk create` 例にある `<YOUR_API_KEY>` はプレースホルダ表記です。手元では `--api_key` を省いて対話入力するか、生成後の `.env` に設定して進めてください。 |
+| 4.1 | 本文の `adk create` 例にある `<YOUR_API_KEY>` はプレースホルダ表記です。手元では `--api_key` を省いて実行し、対話プロンプトで `1. Google AI` を選んで API キーを入力して作成してください（作成後は生成された `.env` で変更できます）。 |
 | 4.3 | `s4_3b_retry.py` では再試行の挙動を手元で観察しやすいよう、`RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0)` と Plugin の `max_retries=3` を設定しています。 |
 | 5.4 | 再試行例のエージェント名は、同ファイル内の別シナリオと区別するため `router2` としています（本文では `router`）。 |
 | 5.5 | 初版の `helpdesk_agent` は第9章でも再利用します。分類指示を改善した構成は `make_helpdesk_v2()` で試せます。 |
@@ -124,7 +125,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 | 8.1・8.2 | コスト計算は例示用の単価と模擬イベントによる試算、承認イベントの例はメモリ上のリスト更新で動作を確認します。 |
 | 9.1〜9.4 | Google Cloud へのデプロイや Cloud Logging / Cloud Run の運用設定は本文を参照してください。このリポジトリでは環境切替・起動時検査・トレース・構造化ログ・シャドー比較・同時実行・モデル振り分け・キャッシュをローカルで試せます。 |
 | 9.2 | `s9_2_span_tree.py` の `loop_stop_reason()` は、本文の返却値に加えてループ内の LLM 呼び出し回数 `llm_calls` も返します。 |
-| 9.4 | `s9_4_model_routing.py` では軽量モデルに `gemini-3.5-flash-lite`、高性能モデルに `gemini-2.5-flash` を割り当てています。Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` へ転送されるため、現行コードでの役割別比較・費用試算（全役割高性能 3.45円 vs 役割別 1.69円）は `--offline` 実行を前提としています。 |
+| 9.4 | `s9_4_model_routing.py` では本文の軽量モデル `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替え、高性能モデルに `gemini-2.5-flash` を割り当てています。Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` へ転送されるため、現行コードでの役割別比較・費用試算（全役割高性能 3.45円 vs 役割別 1.69円）は `--offline` 実行を前提としています。 |
 
 ## オフラインテスト
 

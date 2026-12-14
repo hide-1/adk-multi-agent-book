@@ -11,7 +11,7 @@
 | 9.2 | [s9_2_session_to_replay.py](s9_2_session_to_replay.py) | セッションからリプレイ用 JSON への変換と再走 | Off / Key |
 | 9.3 ダッシュボード設計とアラート | [s9_3_shadow_compare.py](s9_3_shadow_compare.py) | シャドー比較と実行系ツールの抑止 | Off / Key |
 | 9.4 スケーリングとコスト最適化 | [s9_4_concurrency.py](s9_4_concurrency.py) | モデル呼び出しの同時実行数計測 | Off / Key |
-| 9.4 | [s9_4_model_routing.py](s9_4_model_routing.py) | 役割ごとのモデル割り当てと費用の試算 | Off（下記参照） |
+| 9.4 | [s9_4_model_routing.py](s9_4_model_routing.py) | 役割ごとのモデル割り当てと費用の試算 | Off（`--offline` 前提） |
 | 9.4 | [s9_4_context_cache.py](s9_4_context_cache.py) | コンテキストキャッシュの設定と読み取りトークン数 | Off / Key |
 
 Python 3.12 とリポジトリ共通の依存パッケージを使い、リポジトリ直下で実行します（`s9_1_startup_check.py` は標準ライブラリのみで動作します）。
@@ -93,6 +93,8 @@ python -m ch09.s9_4_context_cache
 - **Vertex AI**: `gemini-2.5-flash`・`gemini-2.5-flash-lite` ともに 2026年10月20日に廃止されています。
 - **Gemini API（Google AI Studio）**: `gemini-2.5-flash-lite` は過去に 2.5 系を利用した環境向けの提供となっており、`gemini-2.5-flash` は 2026年12月1日から `gemini-3.5-flash-lite` へ転送されます。
 
-`s9_4_model_routing.py` では、本文の役割割り当てに対応させて高性能モデルに `gemini-2.5-flash`、軽量モデルに `gemini-3.5-flash-lite` を指定しています。ただし、Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` に転送され、高性能・軽量とも同じモデルに到達します。そのため、**現行コードでの役割別モデル振り分けとコスト比較の確認はオフライン（`--offline`）を前提**としています（実際に異なるモデル同士をオンライン比較したい場合は、`HEAVY_MODEL` と `LIGHT_MODEL` を利用可能な別モデルに変更して実行してください）。
+`s9_4_model_routing.py` では、本文の役割割り当てに対応させて高性能モデルに `gemini-2.5-flash`、軽量モデルに `gemini-3.5-flash-lite`（本文の `gemini-2.5-flash-lite` からの読み替え）を指定しています。ただし、Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` に転送され、高性能・軽量とも同じモデルに到達します。そのため、**現行コードでの役割別モデル振り分けとコスト比較の確認はオフライン（`--offline`）を前提**としています。
+
+オンラインで異なるモデル同士を比較したい場合は、比較元 A が参照する `ch09/_helpdesk.py` の `DEFAULT_MODEL`（または `build_helpdesk` に渡すモデル指定）と、`s9_4_model_routing.py` の `HEAVY_MODEL`・`LIGHT_MODEL`・単価表 `PRICE_PER_1M` をそろえて差し替えてください。
 
 仮単価（100万トークンあたり高性能：入力 1,000円・出力 5,000円、軽量：入力 200円・出力 1,000円）と試算額（全役割を高性能モデルにした場合 **3.45円**、役割別に振り分けた場合 **1.69円**）は本文と共通の試算値です。

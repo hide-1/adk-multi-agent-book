@@ -23,7 +23,7 @@ ADK の環境構築からコア概念、Function Calling、Agentic Search、社�
 
 4.1 節はサンプルスクリプトを使わず、リポジトリ直下で `adk` コマンドを直接実行して確認します。
 
-本文のコマンド例にある `--api_key <YOUR_API_KEY>` はプレースホルダ表記です。そのまま貼り付けず、次のように `--api_key` を省いて実行し、対話プロンプトで Google AI Studio を選んで API キーを入力してください（生成された `.env` を直接編集しても構いません）。
+本文のコマンド例にある `--api_key <YOUR_API_KEY>` はプレースホルダ表記です。そのまま貼り付けず、次のように `--api_key` を省いて実行し、対話プロンプトで `1. Google AI` を選んで API キーを入力して作成してください（既存の環境変数がある場合は既定値として使えます。作成後は生成された `.env` で後から変更できます）。
 
 ```bash
 adk create hello_agent --model gemini-2.5-flash
