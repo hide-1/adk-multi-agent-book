@@ -14,7 +14,9 @@ from typing import Mapping
 
 REQUIRED = ("GOOGLE_GENAI_USE_ENTERPRISE", "GOOGLE_CLOUD_PROJECT",
             "GOOGLE_CLOUD_LOCATION", "TICKET_API_TOKEN")
-FORBIDDEN = ("GOOGLE_API_KEY",)  # Vertex AI 経路の本番には存在してはいけない
+# Vertex AI 経路は ADC（サービスアカウント）で認証するため、GOOGLE_API_KEY は本番に存在してはいけない。
+# Secret Manager から注入する秘密は、外部チケット API 用の TICKET_API_TOKEN（REQUIRED 側）。
+FORBIDDEN = ("GOOGLE_API_KEY",)
 PINNED = {  # 観測系の固定値。Vertex AI 経路でだけ検査する
     "ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS": "false",
     "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT": "false",

@@ -72,7 +72,9 @@ python -m ch09.s9_4_context_cache
   - `s9_2_structured_log.py`: `ObservabilityPlugin` の構造化ログ出力。本文の抜粋に加えて、レイテンシ計測用の `before_model_callback`・状態掃除用の `after_run_callback`・ローカル検証用の出力先差し替え（`sink`）と `records` 保持を備えています。
   - `s9_2_session_to_replay.py`: セッションから `adk run --replay` 用の `InputFile`（`state`・`queries`）への変換と、共通 `Lab` による再走。
 - **本文を参照する Google Cloud 手順**: Cloud Logging のバケット設定（`_Default` の保持期間・Log Analytics 有効化、監査用バケット `helpdesk-audit` の作成とロック）、監査ログシンクの作成、Data Access 監査ログの有効化、Logs Explorer の検索クエリ 3 種（トレース ID / セッション ID / エージェント名と停止理由）。
-- **出力データの取り扱い**: `s9_2_session_to_replay.py` と `s9_2_structured_log.py` では架空のデータを使ってください。出力ファイルやログに問い合わせ内容や `state` が残るため、保存先と共有範囲を確認してください。
+- **出力データの取り扱い**:
+  - リプレイ JSON（`s9_2_session_to_replay.py`）: ユーザーの問い合わせ文（`queries`）とセッション `state` をそのまま保存します。実データの内容が残るため、架空のデータで試し、保存先と共有範囲を確認してください。
+  - 構造化ログ（`s9_2_structured_log.py`）: セッション・呼び出しの識別子、モデル・トークン数・レイテンシなどの計測値、ツール名と引数のハッシュ（`args_hash`）を記録します。問い合わせ本文やツールの生の引数は載せません。
 
 ### 9.3 ダッシュボード設計とアラート
 

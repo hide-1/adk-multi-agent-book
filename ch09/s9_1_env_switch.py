@@ -26,7 +26,8 @@ ENV_VERTEX = {
     "GOOGLE_CLOUD_PROJECT": "demo-project",
     "GOOGLE_CLOUD_LOCATION": "asia-northeast1",
 }
-# Cloud Run に注入する3変数。API キーは Secret Manager から別途注入する。
+# Cloud Run に注入する3変数。Vertex AI の認証は ADC（Cloud Run のサービスアカウント）で行い、
+# GOOGLE_API_KEY は使わない。Secret Manager から別途注入するのは TICKET_API_TOKEN など外部チケット API 用の秘密。
 VERTEX_SWITCH_KEYS = ("GOOGLE_GENAI_USE_ENTERPRISE", "GOOGLE_CLOUD_PROJECT", "GOOGLE_CLOUD_LOCATION")
 
 
