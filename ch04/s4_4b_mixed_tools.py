@@ -17,6 +17,7 @@ from google.adk.tools.agent_tool import AgentTool
 from google.adk.tools.google_search_tool import GoogleSearchTool
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 MIXED_INSTRUCTION = (
     "あなたは社内アシスタントです。"
@@ -41,7 +42,7 @@ def get_stock(item_code: str) -> dict:
 # (a) 素朴に並べたエージェント
 naive_agent = LlmAgent(
     name="naive_mixed_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=MIXED_INSTRUCTION,
     tools=[google_search, get_stock],
 )
@@ -49,7 +50,7 @@ naive_agent = LlmAgent(
 # (b) 2.7.0 のワークアラウンドフラグを使ったエージェント
 bypass_agent = LlmAgent(
     name="bypass_mixed_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=MIXED_INSTRUCTION,
     tools=[GoogleSearchTool(bypass_multi_tools_limit=True), get_stock],
 )
@@ -57,14 +58,14 @@ bypass_agent = LlmAgent(
 # (c) 自分で検索専用サブエージェントを立て、AgentTool で持たせる
 my_search_agent = LlmAgent(
     name="web_search_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="Google検索で一般的な事実を調べる専門エージェント。検索したい内容を渡す。",
     instruction="渡された内容を google_search で調べ、要点だけを返してください。",
     tools=[google_search],
 )
 manual_agent = LlmAgent(
     name="manual_mixed_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=MIXED_INSTRUCTION,
     tools=[AgentTool(agent=my_search_agent), get_stock],
 )
@@ -73,7 +74,7 @@ manual_agent = LlmAgent(
 #     引用元情報を親まで持ち上げられるかの比較用。
 grounded_agent = LlmAgent(
     name="grounded_mixed_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=MIXED_INSTRUCTION,
     tools=[
         AgentTool(agent=my_search_agent, propagate_grounding_metadata=True),
@@ -87,14 +88,14 @@ grounded_agent = LlmAgent(
 #     引用元の伝播可否が変わるはず、という仮説の検証。
 named_search_agent = LlmAgent(
     name="google_search_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="Google検索で一般的な事実を調べる専門エージェント。検索したい内容を渡す。",
     instruction="渡された内容を google_search で調べ、要点だけを返してください。",
     tools=[google_search],
 )
 named_agent = LlmAgent(
     name="named_mixed_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=MIXED_INSTRUCTION,
     tools=[
         AgentTool(agent=named_search_agent, propagate_grounding_metadata=True),

@@ -17,6 +17,7 @@ from google.adk.plugins import ReflectAndRetryToolPlugin
 from google.adk.workflow import RetryConfig
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 
 class _LogCatcher(logging.Handler):
@@ -56,7 +57,7 @@ def get_stock(item_code: str) -> dict:
 # 「引数を渡さずにまず呼べ」と instruction で誘導し、必須引数の欠落を作り出す。
 missing_arg_agent = LlmAgent(
     name="missing_arg_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "あなたはツールの動作確認をしているテスターです。"
         "在庫に関する問い合わせを受けたら、最初の1回は必ず get_stock ツールを"
@@ -87,7 +88,7 @@ def get_stock_raising(item_code: str) -> dict:
 
 retry_config_agent = LlmAgent(
     name="retry_config_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock_raising ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock_raising],
     retry_config=RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0),
@@ -115,7 +116,7 @@ def get_stock_flaky_raising(item_code: str) -> dict:
 
 reflect_agent = LlmAgent(
     name="reflect_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock_flaky_raising ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock_flaky_raising],
 )

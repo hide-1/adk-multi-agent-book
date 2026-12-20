@@ -18,6 +18,7 @@ from google.adk.tools import ToolContext, preload_memory
 from google.genai import types
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 
 # ---------------------------------------------------------------- (a) 書き込み3経路
@@ -35,7 +36,7 @@ def record_ticket(category: str, tool_context: ToolContext) -> dict:
 
 receptionist = LlmAgent(
     name="receptionist",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="問い合わせを受け付けてチケットを発行する。",
     instruction="""問い合わせのカテゴリを1語で判断し、record_ticket ツールで受け付けてください。
 受付が済んだら「受け付けました」とだけ出力すること。""",
@@ -44,7 +45,7 @@ receptionist = LlmAgent(
 
 confirmer = LlmAgent(
     name="confirmer",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="受付内容の確認文を作る。",
     instruction="""次の受付内容から、{user_name}さん宛の確認文を2行以内で作ってください。
 
@@ -90,7 +91,7 @@ def save_pc_model(pc_model: str, tool_context: ToolContext) -> dict:
 def make_it_desk() -> LlmAgent:
     return LlmAgent(
         name="it_desk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="PCなどIT機器の問い合わせを担当。",
         instruction="""IT機器の問い合わせ担当です。
 ユーザーがPCの機種名を伝えてきたら、必ず save_pc_model ツールで記録してから答えてください。
@@ -102,7 +103,7 @@ def make_it_desk() -> LlmAgent:
 def make_buppin_desk() -> LlmAgent:
     return LlmAgent(
         name="buppin_desk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="備品・周辺機器の購入申請を担当。",
         instruction="""備品購入の担当です。ユーザーのPC機種は {pc_model?} です。
 機種が分かっている場合は、聞き返さずにその機種を前提に答えてください。
@@ -113,7 +114,7 @@ def make_buppin_desk() -> LlmAgent:
 async def scenario_b() -> None:
     router = LlmAgent(
         name="desk_router",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせを分類し、担当へ振り分ける。",
         instruction="IT機器のトラブルは it_desk へ、備品購入は buppin_desk へ委譲してください。自分では答えないこと。",
         sub_agents=[make_it_desk(), make_buppin_desk()],
@@ -149,7 +150,7 @@ async def scenario_c() -> None:
 
     helpdesk = LlmAgent(
         name="helpdesk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="社内ヘルプデスク。",
         instruction="""社内ヘルプデスクです。過去の問い合わせが記憶にあれば、それを踏まえて答えてください。
 記憶に無いことは正直に「初めての問い合わせですね」と言うこと。""",

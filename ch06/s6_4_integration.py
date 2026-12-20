@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import asyncio
 
-from common.harness import has_api_key
+from common.harness import DEFAULT_MODEL, has_api_key
 from common.runner import Lab, section
 
 from google.adk.agents import LlmAgent
@@ -17,7 +17,7 @@ from ch06._tickets import create_ticket, get_ticket, github_token, ticket_repo
 # ---------------------------------------------------------------- (a)(b) 照会ツールを包む
 ticket_agent = LlmAgent(
     name="ticket_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="起票済みチケットの状況照会に答える。チケット番号を含む問い合わせの担当。",
     instruction="""チケット状況の照会係です。問い合わせに含まれるチケット番号を
 get_ticket ツールで照会し、状態を報告してください。
@@ -53,7 +53,7 @@ def block_over_limit(tool, args, tool_context):
 
 keihi_agent = LlmAgent(
     name="keihi_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="経費精算の受付。",
     instruction="""経費精算の受付係です。問い合わせから金額と内容を読み取り、
 submit_expense ツールで登録してください。ツールの結果の message に従って回答すること。""",

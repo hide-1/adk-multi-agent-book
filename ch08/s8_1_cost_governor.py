@@ -12,8 +12,10 @@ from google.adk.models.llm_response import LlmResponse
 from google.adk.plugins.base_plugin import BasePlugin
 from google.genai import types
 
+from common.harness import DEFAULT_MODEL
+
 # モデル別単価表（入力・出力、USD/100万トークン）。仮の値
-PRICE_PER_1M = {"gemini-2.5-flash": (0.30, 2.50)}
+PRICE_PER_1M = {DEFAULT_MODEL: (0.30, 2.50)}
 
 
 class CostGovernorPlugin(BasePlugin):
@@ -79,7 +81,7 @@ async def main() -> None:
     # 1) 予算内は通し、コストが積算される
     gov = CostGovernorPlugin(budget_usd=1.0)
     assert await gov.before_model_callback(
-        callback_context=None, llm_request=_req("gemini-2.5-flash")) is None
+        callback_context=None, llm_request=_req(DEFAULT_MODEL)) is None
     await gov.after_model_callback(
         callback_context=None, llm_response=_res(1_000_000, 100_000))
     assert abs(gov.spent_usd - (0.30 + 0.25)) < 1e-9
@@ -89,7 +91,7 @@ async def main() -> None:
     await gov.after_model_callback(
         callback_context=None, llm_response=_res(1_000_000, 100_000))
     blocked = await gov.before_model_callback(
-        callback_context=None, llm_request=_req("gemini-2.5-flash"))
+        callback_context=None, llm_request=_req(DEFAULT_MODEL))
     assert isinstance(blocked, LlmResponse)
     assert "コスト上限" in blocked.content.parts[0].text
     print(f"OK: 予算超過でブロック応答（spent=${gov.spent_usd:.2f} > $1.0）")
@@ -103,7 +105,7 @@ async def main() -> None:
     assert gov2.measurable is False and gov2.spent_usd == 0.0
     # 以後は既知モデルの呼び出しも止まる（同じインスタンスは単価表への追加では復旧しない）
     blocked = await gov2.before_model_callback(
-        callback_context=None, llm_request=_req("gemini-2.5-flash"))
+        callback_context=None, llm_request=_req(DEFAULT_MODEL))
     assert isinstance(blocked, LlmResponse)
     assert "計測できない" in blocked.content.parts[0].text
     print("OK: 単価表に無いモデルは実行前に fail-closed")
@@ -118,17 +120,17 @@ async def main() -> None:
     # usage があってもトークン数が欠落すれば次回は遮断する
     for inp, out in ((None, 1), (1, None), (None, None)):
         g = CostGovernorPlugin(budget_usd=1.0)
-        await g.before_model_callback(callback_context=None, llm_request=_req("gemini-2.5-flash"))
+        await g.before_model_callback(callback_context=None, llm_request=_req(DEFAULT_MODEL))
         await g.after_model_callback(callback_context=None, llm_response=_res(inp, out))
         assert not g.measurable
-        assert await g.before_model_callback(callback_context=None, llm_request=_req("gemini-2.5-flash")) is not None
+        assert await g.before_model_callback(callback_context=None, llm_request=_req(DEFAULT_MODEL)) is not None
     print("OK: トークン数 None で次回を fail-closed")
 
     # 5) SSEストリーミング: partial チャンク（usage 有無どちらも）は計上せず、
     #    集約後の1回だけを計上する。誤 fail-closed もしない
     gov4 = CostGovernorPlugin(budget_usd=1.0)
     assert await gov4.before_model_callback(
-        callback_context=None, llm_request=_req("gemini-2.5-flash")) is None
+        callback_context=None, llm_request=_req(DEFAULT_MODEL)) is None
     await gov4.after_model_callback(
         callback_context=None,
         llm_response=_res(1_000_000, 100_000, partial=True))  # usageを持つチャンク

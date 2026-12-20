@@ -39,6 +39,7 @@ from opentelemetry import trace
 
 from ch05.s5_5_helpdesk import lookup_rules, search_it_kb
 from ch09._helpdesk import Q_FUKUGOU, Q_IT, Lab, build_helpdesk, has_api_key, section
+from common.harness import DEFAULT_MODEL
 
 LOG_FIELDS = ["event", "session_id", "invocation_id", "user_id", "agent_name", "parent_agent", "tool_name",
               "model", "input_tokens", "output_tokens", "cache_read_tokens", "latency_ms", "trace_id", "span_id"]
@@ -308,8 +309,8 @@ async def offline() -> None:
     sess = Session(id="s-off", app_name="ch09", user_id="u1", state={})
     ic = InvocationContext(session_service=InMemorySessionService(), invocation_id="e-off", agent=checker, session=sess)
     cc = CallbackContext(ic)
-    await plugin.before_model_callback(callback_context=cc, llm_request=LlmRequest(model="gemini-2.5-flash"))
-    resp = LlmResponse(model_version="gemini-2.5-flash", usage_metadata=types.GenerateContentResponseUsageMetadata(
+    await plugin.before_model_callback(callback_context=cc, llm_request=LlmRequest(model=DEFAULT_MODEL))
+    resp = LlmResponse(model_version=DEFAULT_MODEL, usage_metadata=types.GenerateContentResponseUsageMetadata(
         prompt_token_count=100, tool_use_prompt_token_count=0, candidates_token_count=20, thoughts_token_count=5,
         cached_content_token_count=64))
     await plugin.after_model_callback(callback_context=cc, llm_response=resp)
@@ -324,7 +325,7 @@ async def offline() -> None:
         assert (rec["session_id"], rec["invocation_id"], rec["agent_name"], rec["parent_agent"]) == ("s-off", "e-off", "shinsei_checker", "shinsei_flow")
         assert rec["user_id"] == "u1" and "shadow" not in rec  # 既定では shadow を付けない
     assert (model_rec["input_tokens"], model_rec["output_tokens"], model_rec["cache_read_tokens"]) == (100, 25, 64)
-    assert model_rec["latency_ms"] is not None and model_rec["model"] == "gemini-2.5-flash"
+    assert model_rec["latency_ms"] is not None and model_rec["model"] == DEFAULT_MODEL
     assert tool_rec["tool_name"] == "lookup_rules" and tool_rec["args_hash"].startswith("sha256:")
     assert "リモートワーク" not in lines[1]  # 生の引数が漏れない
     assert model_rec["trace_id"] is None and "logging.googleapis.com/trace" not in model_rec  # スパン無し
@@ -376,7 +377,7 @@ async def offline() -> None:
     assert rec["logging.googleapis.com/trace"] == f"projects/demo-project/traces/{rec['trace_id']}"
     section("(e) before_model で止められた呼び出しの t0 は after_run_callback で捨てる")
     lines.clear()
-    await plugin.before_model_callback(callback_context=cc, llm_request=LlmRequest(model="gemini-2.5-flash"))
+    await plugin.before_model_callback(callback_context=cc, llm_request=LlmRequest(model=DEFAULT_MODEL))
     assert len(plugin._started) == 1  # after_model が呼ばれない（CostGovernor 等が短絡した）状況
     await plugin.after_run_callback(invocation_context=ic)
     assert plugin._started == {}, plugin._started

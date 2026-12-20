@@ -21,6 +21,7 @@ from pydantic import ValidationError
 
 from ch09._helpdesk import Q_SHINSEI, Lab, build_helpdesk, has_api_key, section
 from ch09.s9_2_structured_log import ObservabilityPlugin
+from common.harness import DEFAULT_MODEL
 
 RUNNER_LOGGER = "google_adk.google.adk.runners"
 TRANSFER_WARNING = "Every transfer swaps the system instruction"
@@ -94,7 +95,7 @@ async def online() -> None:
     from google.adk.agents import LlmAgent
     # 同じ長い system instruction を各ターンで送る。実トークン数は model 行で確認する。
     prefix = "\n".join(f"社内規程 {i}: リモート勤務には所属長の承認が必要です。申請は社内ポータルから行います。" for i in range(500))
-    agent = LlmAgent(name="cache_probe", model="gemini-2.5-flash", instruction=prefix + "\n質問に短く答えてください。")
+    agent = LlmAgent(name="cache_probe", model=DEFAULT_MODEL, instruction=prefix + "\n質問に短く答えてください。")
     plugin = ObservabilityPlugin(sink=lambda _line: None)
     cfg = ContextCacheConfig(min_tokens=2048, ttl_seconds=600, cache_intervals=5)
     app = App(name="ch09_cache_long", root_agent=agent, context_cache_config=cfg, plugins=[plugin])
