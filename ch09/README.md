@@ -11,7 +11,7 @@
 | 9.2 | [s9_2_session_to_replay.py](s9_2_session_to_replay.py) | セッションからリプレイ用 JSON への変換と再走 | Off / Key |
 | 9.3 ダッシュボード設計とアラート | [s9_3_shadow_compare.py](s9_3_shadow_compare.py) | シャドー比較と実行系ツールの抑止 | Off / Key |
 | 9.4 スケーリングとコスト最適化 | [s9_4_concurrency.py](s9_4_concurrency.py) | モデル呼び出しの同時実行数計測 | Off / Key |
-| 9.4 | [s9_4_model_routing.py](s9_4_model_routing.py) | 役割ごとのモデル割り当てと費用の試算 | Off（`--offline` 前提） |
+| 9.4 | [s9_4_model_routing.py](s9_4_model_routing.py) | 役割ごとのモデル割り当てと費用の試算 | Off / Key |
 | 9.4 | [s9_4_context_cache.py](s9_4_context_cache.py) | コンテキストキャッシュの設定と読み取りトークン数 | Off / Key |
 
 Python 3.12 とリポジトリ共通の依存パッケージを使い、リポジトリ直下で実行します（`s9_1_startup_check.py` は標準ライブラリのみで動作します）。
@@ -34,7 +34,7 @@ python -m ch09.s9_4_context_cache --offline
 
 ## キーありで動かすコマンド
 
-`GOOGLE_API_KEY` を設定し、Gemini API を利用できる環境で実行すると、9.2〜9.4 節のサンプルが Gemini API を呼び出してトレースやログを手元に出力します（9.4 の役割別モデル比較については下の「9.4 節のモデル提供状況とオフライン試算」を確認してください）。
+`GOOGLE_API_KEY` を設定して実行すると、9.2〜9.4 節のサンプルが Gemini API を呼び出してトレース・ログ・比較結果を手元に出力します。既定モデルは標準が `gemini-3.6-flash`、9.4 節の軽量側が `gemini-3.5-flash-lite` で、リポジトリ直下の `.env`（`GEMINI_MODEL` / `GEMINI_LIGHT_MODEL`）から一括で変更できます。
 
 ```bash
 python -m ch09.s9_2_span_tree
@@ -42,6 +42,7 @@ python -m ch09.s9_2_structured_log
 python -m ch09.s9_2_session_to_replay
 python -m ch09.s9_3_shadow_compare
 python -m ch09.s9_4_concurrency --n 3
+python -m ch09.s9_4_model_routing
 python -m ch09.s9_4_context_cache
 ```
 
@@ -82,19 +83,16 @@ python -m ch09.s9_4_context_cache
 
 - **ローカルで試せる範囲**:
   - `s9_4_concurrency.py`: `ModelCallCounter` による同時実行数計測。本文の抜粋に加えて、正常完了時の `after_model_callback` と総呼び出し数を集計する `total_calls` プロパティを備えています。
-  - `s9_4_model_routing.py`: 役割ごとのモデル割り当てと費用試算（オフライン前提、次節参照）。
+  - `s9_4_model_routing.py`: 役割ごとのモデル割り当てと費用試算（オンライン比較・`--offline` 試算の両対応、次節参照）。
   - `s9_4_context_cache.py`: `ContextCacheConfig`（`min_tokens=2048` / `ttl_seconds=600` / `cache_intervals=5`）の設定とキャッシュ読み取りトークン数の確認（本文抜粋に計測用 Plugin を加えています）。
 - **本文を参照する Google Cloud 手順**: Cloud Run の同時実行数・最小/最大インスタンス数の設定（`gcloud run services update ... --concurrency=20 --min=1 --max=2`）。
 
-## 9.4 節のモデル提供状況とオフライン試算
+## 9.4 節のモデル振り分けと費用試算
 
-利用経路によって 2.5 系モデルの提供状況が異なります。
+`s9_4_model_routing.py` では、標準側（判定・診断・合成・汎用回答）に [`common/harness.py`](../common/harness.py) の `DEFAULT_MODEL`（既定 `gemini-3.6-flash`）、軽量側（分類・抽出・照会）に `LIGHT_MODEL`（既定 `gemini-3.5-flash-lite`）を割り当てています（書籍本文では執筆時点の `gemini-2.5-flash` / `gemini-2.5-flash-lite` を使用）。
 
-- **Vertex AI**: `gemini-2.5-flash`・`gemini-2.5-flash-lite` ともに 2026年10月20日に廃止されています。
-- **Gemini API（Google AI Studio）**: `gemini-2.5-flash-lite` は過去に 2.5 系を利用した環境向けの提供となっており、`gemini-2.5-flash` は 2026年12月1日から `gemini-3.5-flash-lite` へ転送されます。
+別のモデル組み合わせで比較したい場合も、リポジトリ直下の `.env`（またはシェル環境変数）で `GEMINI_MODEL` と `GEMINI_LIGHT_MODEL` を書き換えるだけで、比較元 A（全役割を標準モデル）と役割別構成 B の両方に一括反映されます。
 
-`s9_4_model_routing.py` では、本文の役割割り当てに対応させて高性能モデルに `gemini-2.5-flash`、軽量モデルに `gemini-3.5-flash-lite`（本文の `gemini-2.5-flash-lite` からの読み替え）を指定しています。ただし、Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` に転送され、高性能・軽量とも同じモデルに到達します。そのため、**現行コードでの役割別モデル振り分けとコスト比較の確認はオフライン（`--offline`）を前提**としています。
-
-オンラインで異なるモデル同士を比較したい場合は、比較元 A が参照する `ch09/_helpdesk.py` の `DEFAULT_MODEL`（または `build_helpdesk` に渡すモデル指定）と、`s9_4_model_routing.py` の `HEAVY_MODEL`・`LIGHT_MODEL`・単価表 `PRICE_PER_1M` をそろえて差し替えてください。
-
-仮単価（100万トークンあたり高性能：入力 1,000円・出力 5,000円、軽量：入力 200円・出力 1,000円）と試算額（全役割を高性能モデルにした場合 **3.45円**、役割別に振り分けた場合 **1.69円**）は本文と共通の試算値です。
+- **オンライン比較**: `python -m ch09.s9_4_model_routing` で、複合質問・申請可否の2問について構成 A / B の委譲先・実トークン数・仮置きコストを比較できます。
+- **オフライン試算**: `python -m ch09.s9_4_model_routing --offline` で、役割別のモデル割り当てと模擬トークン数による費用試算を確認できます。
+- **単価表の扱い**: `PRICE_PER_1M` はモデル ID ではなく `heavy` / `light` 区分に連動しているため、モデルを差し替えたり標準・軽量に同じモデル ID を指定したりしてもそのまま試算できます。仮単価（100万トークンあたり標準：入力 1,000円・出力 5,000円、軽量：入力 200円・出力 1,000円）とオフライン試算額（全役割標準 **3.45円** vs 役割別 **1.69円**）は本文と共通の例示数値です。

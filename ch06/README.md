@@ -26,7 +26,7 @@
 リポジトリ直下で依存パッケージを導入し、同じ場所の `.env` またはシェル環境変数に次の値を設定します（キーやトークンをリポジトリにコミットしないでください）。
 
 - **GH**: `TICKET_REPO` に専用テスト用リポジトリを `所有者名/リポジトリ名` 形式で指定します（`.env.example` の例 `your-name/helpdesk-test` を実際の値に置き換えてください）。`GITHUB_TOKEN` には、そのリポジトリだけを対象に Issues の読み書きを許可した fine-grained PAT を使います。手動承認するアカウントもラベルを変更できる権限が必要です。
-- **Key**: `GOOGLE_API_KEY` に Google AI Studio の API キーを設定します（各エージェントの既定モデルは `gemini-2.5-flash` です）。
+- **Key**: `GOOGLE_API_KEY` に Google AI Studio の API キーを設定します（各エージェントの既定モデルは `gemini-3.6-flash` で、`.env` の `GEMINI_MODEL` でまとめて変更できます）。
 - **Off**: 開発用依存パッケージ（`requirements-dev.txt`）を導入すれば、キーも外部通信も不要でオフラインテストを実行できます。
 
 ## 実行手順

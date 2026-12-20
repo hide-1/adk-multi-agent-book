@@ -34,6 +34,21 @@ python -m ch02.s2_3_sequential
 
 すべてのコマンドは**リポジトリ直下**から実行してください。リポジトリ直下を起点にすることで、`common` や各章のモジュール、評価データへの相対パスがそのまま解決されます。
 
+## モデル設定と本文との違い
+
+書籍本文では執筆時点の `gemini-2.5-flash` / `gemini-2.5-flash-lite` を使っていますが、廃止・移行に伴い本リポジトリでは `gemini-3.6-flash`（標準）と `gemini-3.5-flash-lite`（軽量）を既定にしています（第7章のテストは固定応答モデルを使用します）。
+
+全章のモデル指定は [`common/harness.py`](common/harness.py) に集約しているため、別モデルを試したい場合や将来モデルが変わった場合も、`.env`（またはシェル環境変数）の 2 変数を書き換えるだけで全サンプルに反映されます。
+
+```dotenv
+GEMINI_MODEL=gemini-3.6-flash
+GEMINI_LIGHT_MODEL=gemini-3.5-flash-lite
+```
+
+- `GEMINI_MODEL` は第2〜9章のオンライン実行例すべてで使われます（旧変数名 `LAB_MODEL` も後方互換として受け付けます）。
+- `GEMINI_LIGHT_MODEL` は第9章 9.4 の役割別モデル振り分けで使われます。
+- 未設定（または空白のみ）の場合は上記の既定値が使われます。
+
 ## サンプル一覧
 
 コード例のある第2章・第4章〜第9章のサンプルを収録しています（概念・設計解説が中心の第1章・第3章は本文を参照してください）。
@@ -85,7 +100,7 @@ python -m ch02.s2_3_sequential
 | 第9章 | 9.2 トレース・ログ・リプレイ | [s9_2_span_tree.py](ch09/s9_2_span_tree.py)、[s9_2_structured_log.py](ch09/s9_2_structured_log.py)、[s9_2_session_to_replay.py](ch09/s9_2_session_to_replay.py) | Off または Key |
 | 第9章 | 9.3 シャドー比較 | [s9_3_shadow_compare.py](ch09/s9_3_shadow_compare.py) | Off または Key |
 | 第9章 | 9.4 同時実行・キャッシュ | [s9_4_concurrency.py](ch09/s9_4_concurrency.py)、[s9_4_context_cache.py](ch09/s9_4_context_cache.py) | Off または Key |
-| 第9章 | 9.4 モデル振り分けと費用試算 | [s9_4_model_routing.py](ch09/s9_4_model_routing.py) | Off（`--offline` 前提） |
+| 第9章 | 9.4 モデル振り分けと費用試算 | [s9_4_model_routing.py](ch09/s9_4_model_routing.py) | Off または Key |
 | 第9章 | 9.2〜9.4 共通ヘルプデスク | [_helpdesk.py](ch09/_helpdesk.py) | Off または Key |
 
 ### 章をまたぐ依存関係
@@ -100,12 +115,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 ## 実行時の注意点
 
 - **ADK 2.7.0 の非推奨警告**: `SequentialAgent`・`ParallelAgent`・`LoopAgent` を使うサンプルでは実行時に `DeprecationWarning` が表示されることがあります。ADK 2.7.0 の仕様によるもので、動作に影響はありません。
-- **API キーの環境変数名**: API キーは `GOOGLE_API_KEY` に統一してください。共通ハーネスはリポジトリ直下の `.env` を読み込みますが、同じ変数がシェル環境に設定されている場合はシェル側が優先されます。
-- **既定モデルとモデル提供状況**:
-  - Gemini API を呼び出すオンライン実行例の既定モデルは主に `gemini-2.5-flash` です（第9章 9.4 の軽量側は本文の `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替えています。第7章は固定応答モデルを使います）。別モデルで試したい場合は、第2章は環境変数 `LAB_MODEL` で、第4〜6章・第8〜9章は各スクリプトのモデル指定を書き換えて実行してください（第9章 9.4 の変更方法は [第9章 README](ch09/README.md) を参照してください）。
-  - 利用経路によって 2.5 系モデルの提供状況が異なります。
-    - **Vertex AI**: `gemini-2.5-flash`・`gemini-2.5-flash-lite` ともに 2026年10月20日に廃止されています。利用可能な後継モデルへ読み替えてください。
-    - **Gemini API（Google AI Studio）**: `gemini-2.5-flash-lite` は過去に 2.5 系を利用した環境向けの提供となっており、`gemini-2.5-flash` は 2026年12月1日から `gemini-3.5-flash-lite` へ転送されます。
+- **API キーと環境変数の優先順**: API キーは `GOOGLE_API_KEY` に統一してください。共通ハーネス（[`common/harness.py`](common/harness.py)）はリポジトリ直下の `.env` を読み込みますが、同じ変数がシェル環境に設定されている場合はシェル側が優先されます。
 - **API 利用料と第6章の実行先**: API 利用料は実行者の負担となります。第6章のサンプルは GitHub に実際の Issue を作成するため、Issues を有効にした専用のテスト用リポジトリを用意し、架空のデータで試してください（準備と片付けの手順は [第6章 README](ch06/README.md) を参照してください）。
 
 ## 本文との対応・主な違い
@@ -114,6 +124,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 
 | 節 | サンプルでの扱い |
 | --- | --- |
+| 全章（モデル指定） | 書籍本文の `gemini-2.5-flash` / `gemini-2.5-flash-lite` に代わり、`common/harness.py` で `gemini-3.6-flash`（標準）と `gemini-3.5-flash-lite`（軽量）を既定にしています。`.env` の `GEMINI_MODEL` / `GEMINI_LIGHT_MODEL` で全章まとめて差し替えられます。 |
 | 4.1 | 本文の `adk create` 例にある `<YOUR_API_KEY>` はプレースホルダ表記です。手元では `--api_key` を省いて実行し、対話プロンプトで `1. Google AI` を選んで API キーを入力して作成してください（作成後は生成された `.env` で変更できます）。 |
 | 4.3 | `s4_3b_retry.py` では再試行の挙動を手元で観察しやすいよう、`RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0)` と Plugin の `max_retries=3` を設定しています。 |
 | 5.4 | 再試行例のエージェント名は、同ファイル内の別シナリオと区別するため `router2` としています（本文では `router`）。 |
@@ -125,7 +136,7 @@ ch04.s4_5_faq_agent  ← ch05.s5_5_helpdesk ← ch09
 | 8.1・8.2 | コスト計算は例示用の単価と模擬イベントによる試算、承認イベントの例はメモリ上のリスト更新で動作を確認します。 |
 | 9.1〜9.4 | Google Cloud へのデプロイや Cloud Logging / Cloud Run の運用設定は本文を参照してください。このリポジトリでは環境切替・起動時検査・トレース・構造化ログ・シャドー比較・同時実行・モデル振り分け・キャッシュをローカルで試せます。 |
 | 9.2 | `s9_2_span_tree.py` の `loop_stop_reason()` は、本文の返却値に加えてループ内の LLM 呼び出し回数 `llm_calls` も返します。 |
-| 9.4 | `s9_4_model_routing.py` では本文の軽量モデル `gemini-2.5-flash-lite` を `gemini-3.5-flash-lite` に読み替え、高性能モデルに `gemini-2.5-flash` を割り当てています。Gemini API 経路では 2026年12月1日以降 `gemini-2.5-flash` も `gemini-3.5-flash-lite` へ転送されるため、現行コードでの役割別比較・費用試算（全役割高性能 3.45円 vs 役割別 1.69円）は `--offline` 実行を前提としています。 |
+| 9.4 | `s9_4_model_routing.py` は標準モデル（既定 `gemini-3.6-flash`）と軽量モデル（既定 `gemini-3.5-flash-lite`）を役割別に割り当て、オンラインでの実機比較と `--offline` での費用試算（全役割標準 3.45円 vs 役割別 1.69円）の両方に対応します。単価表は本文の例示数値を使い、`heavy` / `light` 区分に連動します。 |
 
 ## オフラインテスト
 

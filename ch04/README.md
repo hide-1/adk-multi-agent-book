@@ -26,9 +26,11 @@ ADK の環境構築からコア概念、Function Calling、Agentic Search、社�
 本文のコマンド例にある `--api_key <YOUR_API_KEY>` はプレースホルダ表記です。そのまま貼り付けず、次のように `--api_key` を省いて実行し、対話プロンプトで `1. Google AI` を選んで API キーを入力して作成してください（既存の環境変数がある場合は既定値として使えます。作成後は生成された `.env` で後から変更できます）。
 
 ```bash
-adk create hello_agent --model gemini-2.5-flash
+adk create hello_agent --model gemini-3.6-flash
 adk run hello_agent "こんにちは。あなたは何ができますか。1文で答えてください。"
 ```
+
+書籍本文では執筆時点の `gemini-2.5-flash` を指定していますが、ここでは本リポジトリ既定の `gemini-3.6-flash` に読み替えています。
 
 ローカルの API サーバで HTTP 経由の動作を確かめる場合は、`adk api_server` を起動して別ターミナルから `curl` を送ります。`adk web` と `adk api_server` には認証がないため、既定の `127.0.0.1` のままローカル環境だけで試してください。
 
@@ -57,4 +59,4 @@ python -m ch04.s4_5_faq_agent
 - **4.2.4 の Memory 検索**: `InMemoryMemoryService` は空白などで区切られた単語を照合するため、日本語の自然文はヒットしにくくなります。英単語を含む `VPN error 619` の例と結果を比べてみてください。
 - **4.3 の必須引数エラーと再試行設定**: 本文に掲載している必須引数不足時のエラー出力は、ADK の挙動を示す観測例です（`s4_3_function_tool.py` では関数から生成されるスキーマで必須引数を確認できます）。また、`s4_3b_retry.py` では再試行の様子を手元で短時間に観察できるよう、`RetryConfig(max_attempts=4, initial_delay=0.2, jitter=0.0)` と Plugin の `max_retries=3` を設定しています。
 - **4.4 の検索ツールと 4.5 へのつながり**: 4.4 の2本は実際に Google Search を実行します（前提: **Key＋Srch**）。回答や引用元は実行時点の Web 結果に依存し、`s4_4b_mixed_tools.py` には複数ツール混在時のエラーを観察する例も含まれます。本文 4.4 後半の FAQ 用指示・検索ツールの設計断片は、4.5 の `s4_5_faq_agent.py` に統合実装しています。
-- **モデルの変更**: 別モデルで試したい場合は、各スクリプトの `model=` に指定された文字列を書き換えて実行してください。
+- **既定モデルと変更方法**: 第4章のサンプルは既定で `gemini-3.6-flash`（[`common/harness.py`](../common/harness.py) の `DEFAULT_MODEL`）を使います。別モデルで試したい場合は、リポジトリ直下の `.env`（またはシェル環境変数）で `GEMINI_MODEL` を設定してください。

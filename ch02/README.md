@@ -21,7 +21,7 @@ python -m ch02.s2_3_sequential
 python -m ch02.s2_5_loop
 ```
 
-- 既定モデルは `gemini-2.5-flash` です。環境変数 `LAB_MODEL` を設定すると、第2章のサンプル全体で使うモデルをまとめて切り替えられます（モデル提供状況の詳細は [ルート README](../README.md) を参照してください）。
+- 既定モデルは `gemini-3.6-flash` です。リポジトリ直下の `.env` またはシェル環境変数で `GEMINI_MODEL`（後方互換の `LAB_MODEL` も可）を設定すると、第2章を含む全章のサンプルで使うモデルをまとめて切り替えられます（詳細は [ルート README](../README.md) を参照してください）。
 - ADK 2.7.0 では `SequentialAgent`・`ParallelAgent`・`LoopAgent` を使う例で `DeprecationWarning` が出ることがありますが、動作に影響はありません。
 - 2.7 節の `s2_7_hierarchical.py` では、実行時の出力が長くなりすぎないよう、子エージェント `SectionResearcher` の指示に「200字程度」の目安を加えています。
 

@@ -12,7 +12,7 @@
 
 ## 準備と実行
 
-リポジトリ直下で依存パッケージ（`requirements.txt`）を導入し、リポジトリ直下の `.env` またはシェル環境に `GOOGLE_API_KEY` を設定して実行します（前提: **Key**）。
+リポジトリ直下で依存パッケージ（`requirements.txt`）を導入し、リポジトリ直下の `.env` またはシェル環境に `GOOGLE_API_KEY` を設定して実行します（前提: **Key**）。既定モデルは `gemini-3.6-flash` で、`.env` の `GEMINI_MODEL` で全章まとめて変更できます。
 
 ```bash
 python -m ch05.s5_1_delegation

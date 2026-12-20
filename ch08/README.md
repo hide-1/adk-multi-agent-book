@@ -24,7 +24,7 @@ python -m ch08.s8_2_output_contract
 python -m ch08.s8_4_plugin_order
 ```
 
-`s8_1_cost_governor.py` のコスト計算は、挙動を確認するための例示用単価と模擬イベントによる試算です。
+`s8_1_cost_governor.py` の単価表 `PRICE_PER_1M` は [`common/harness.py`](../common/harness.py) の `DEFAULT_MODEL` に連動しており、本文の例示用単価（入力 $0.30・出力 $2.50 / 100万トークン）と模擬イベントで予算超過や fail-closed の挙動を確認します。
 
 ## Gemini を使う例（任意）
 
@@ -33,6 +33,7 @@ python -m ch08.s8_2_contract_live
 python -m ch08.s8_2_approval_roundtrip
 ```
 
+- 既定モデルは `gemini-3.6-flash` で、リポジトリ直下の `.env`（またはシェル環境変数）の `GEMINI_MODEL` でまとめて変更できます。
 - `GOOGLE_API_KEY` が未設定の場合、`s8_2_contract_live.py` は前半の固定応答確認のあとに、`s8_2_approval_roundtrip.py` は開始時に `SKIP` と表示して正常終了します。
 - `s8_2_contract_live.py` のオンライン部分では前回のスコアを `100` として検証しています（オフライン側には `80` の検証が残っています）。
 - `s8_2_approval_roundtrip.py` の更新先はメモリ上のリストです。
