@@ -13,6 +13,7 @@ import asyncio
 from google.adk.agents import LlmAgent
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # ---------------------------------------------------------------- FAQデータ
 # 架空のIT企業「A社」の社内規程FAQ。
@@ -108,7 +109,7 @@ FAQ_INSTRUCTION = """あなたはA社の社内FAQ応答アシスタントです�
 
 root_agent = LlmAgent(
     name="faq_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="A社の社内規程に関するFAQに答えるエージェント。",
     instruction=FAQ_INSTRUCTION,
     tools=[search_faq],
@@ -121,7 +122,7 @@ search_faq ツールで社内FAQを検索して、ユーザーの質問に答え
 
 loose_agent = LlmAgent(
     name="loose_faq_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="A社の社内規程に関するFAQに答えるエージェント。",
     instruction=LOOSE_INSTRUCTION,
     tools=[search_faq],

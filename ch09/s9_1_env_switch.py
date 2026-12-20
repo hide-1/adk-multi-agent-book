@@ -18,6 +18,7 @@ from google.adk.models.google_llm import Gemini
 from google.adk.utils.variant_utils import GoogleLLMVariant, get_google_llm_variant
 
 from ch09._helpdesk import build_helpdesk, describe_tree, section
+from common.harness import DEFAULT_MODEL
 
 ENV_AI_STUDIO = {"GOOGLE_GENAI_USE_ENTERPRISE": "0", "GOOGLE_API_KEY": "dummy-for-construction"}
 ENV_VERTEX = {
@@ -49,7 +50,7 @@ def snapshot_under(env: dict[str, str], drop: tuple[str, ...] = ()) -> tuple[lis
         variant = get_google_llm_variant().value
         # Client の生成は cached_property なので、ここで初めて環境変数が読まれる。
         # Vertex 側でも ADC は Client 生成時点では要求されない（最初のリクエスト時に解決される）。
-        vertexai = bool(Gemini(model="gemini-2.5-flash").api_client.vertexai)
+        vertexai = bool(Gemini(model=DEFAULT_MODEL).api_client.vertexai)
         return tree, variant, vertexai
     finally:
         ctx.stop()
@@ -94,7 +95,7 @@ def main() -> None:
     try:
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            vertexai = bool(Gemini(model="gemini-2.5-flash").api_client.vertexai)
+            vertexai = bool(Gemini(model=DEFAULT_MODEL).api_client.vertexai)
         msgs = [f"{w.category.__name__}: {str(w.message)[:80]}" for w in caught]
         print("新旧が食い違い（新=0, 旧=1）→ Client.vertexai =", vertexai, msgs)
         assert vertexai is False  # 新名が勝つ

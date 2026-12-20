@@ -16,6 +16,7 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import BaseTool, FunctionTool, ToolContext
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 
 # ---------------------------------------------------------------- (a)(b)
@@ -40,7 +41,7 @@ def get_stock(item_code: str, warehouse: str = "tokyo") -> dict:
 
 stock_agent = LlmAgent(
     name="stock_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock],
 )
@@ -64,7 +65,7 @@ def get_stock_erroring(item_code: str) -> dict:
 
 error_dict_agent = LlmAgent(
     name="error_dict_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock_erroring ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock_erroring],
 )
@@ -85,7 +86,7 @@ def get_stock_raising(item_code: str) -> dict:
 
 raising_agent = LlmAgent(
     name="raising_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock_raising ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock_raising],
 )
@@ -116,7 +117,7 @@ def get_stock_flaky(item_code: str) -> dict:
 
 flaky_agent = LlmAgent(
     name="flaky_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "在庫の質問には必ず get_stock_flaky ツールを使って答えてください。"
         "ツールが retryable なエラーを返した場合は、同じ引数でもう一度だけ呼び直してください。"
@@ -140,7 +141,7 @@ def on_tool_error(
 
 recovering_agent = LlmAgent(
     name="recovering_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="在庫の質問には必ず get_stock_raising ツールを使って答えてください。簡潔に答えること。",
     tools=[get_stock_raising],
     on_tool_error_callback=on_tool_error,

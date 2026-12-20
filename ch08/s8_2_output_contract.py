@@ -9,6 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import (BaseModel, ConfigDict, Field, StringConstraints,
                       ValidationError, ValidationInfo, model_validator)
+from common.harness import DEFAULT_MODEL
 
 
 class Critique(BaseModel):
@@ -96,7 +97,7 @@ def main() -> None:
     send_schema.pop("additionalProperties")
     critic = LlmAgent(
         name="Critic",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         include_contents="none",  # 会話履歴を持ち込まない
         instruction="与えられた成果物を批評し、スコアと判定を返せ。",
         generate_content_config=types.GenerateContentConfig(

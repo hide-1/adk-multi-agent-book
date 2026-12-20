@@ -13,11 +13,12 @@ import asyncio
 from google.adk.agents import LlmAgent
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # ---------------------------------------------------------------- (a)(b) 最小の委譲
 contract_agent = LlmAgent(
     name="contract_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="社内規程・申請手続きに関する質問に答える。",
     instruction="""あなたは社内規程の担当者です。
 規程・申請手続きの質問に、担当者の立場で簡潔に答えてください。
@@ -26,7 +27,7 @@ contract_agent = LlmAgent(
 
 tech_agent = LlmAgent(
     name="tech_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="PC・ネットワークなどIT機器のトラブルに関する質問に答える。",
     instruction="""あなたは社内ITサポートの担当者です。
 IT機器・ネットワークの質問に、担当者の立場で簡潔に答えてください。
@@ -35,7 +36,7 @@ IT機器・ネットワークの質問に、担当者の立場で簡潔に答え
 
 front_agent = LlmAgent(
     name="front_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="社内問い合わせの一次受付。",
     instruction="""あなたは社内問い合わせの一次受付です。
 質問の内容を見て、規程・申請の話なら contract_agent へ、
@@ -71,19 +72,19 @@ def make_specialists() -> list[LlmAgent]:
     return [
         LlmAgent(
             name="keihi_agent",
-            model="gemini-2.5-flash",
+            model=DEFAULT_MODEL,
             description="経費精算・出張旅費など、お金の精算に関する質問を担当。",
             instruction="経費・旅費の質問に簡潔に答える。冒頭に「[経費]」と付ける。",
         ),
         LlmAgent(
             name="kintai_agent",
-            model="gemini-2.5-flash",
+            model=DEFAULT_MODEL,
             description="勤怠・休暇・リモートワーク申請など、働き方の手続きに関する質問を担当。",
             instruction="勤怠・休暇の質問に簡潔に答える。冒頭に「[勤怠]」と付ける。",
         ),
         LlmAgent(
             name="it_agent",
-            model="gemini-2.5-flash",
+            model=DEFAULT_MODEL,
             description="PC・VPN・社用スマートフォンなど、IT機器とネットワークの質問を担当。",
             instruction="IT機器の質問に簡潔に答える。冒頭に「[IT]」と付ける。",
         ),
@@ -102,7 +103,7 @@ ROUTING_INSTRUCTION = """あなたは社内ヘルプデスクの一次受付で�
 async def scenario_c() -> None:
     routing_agent = LlmAgent(
         name="routing_agent",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせを分類し、担当エージェントへ振り分ける一次受付。",
         instruction=ROUTING_INSTRUCTION,
         sub_agents=make_specialists(),
@@ -130,7 +131,7 @@ async def scenario_d() -> None:
         sp.description = ""
     routing_agent = LlmAgent(
         name="routing_agent_nodesc",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせを分類し、担当エージェントへ振り分ける一次受付。",
         instruction=ROUTING_INSTRUCTION,
         sub_agents=specialists,
@@ -148,7 +149,7 @@ async def scenario_d() -> None:
     neutral = [
         LlmAgent(
             name=f"desk_{c}",
-            model="gemini-2.5-flash",
+            model=DEFAULT_MODEL,
             description="",
             instruction=inst,
         )
@@ -160,7 +161,7 @@ async def scenario_d() -> None:
     ]
     routing_agent2 = LlmAgent(
         name="routing_agent_neutral",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせを分類し、担当エージェントへ振り分ける一次受付。",
         instruction=ROUTING_INSTRUCTION,
         sub_agents=neutral,
@@ -179,10 +180,10 @@ def scenario_e() -> None:
     from common.runner import section as _section
 
     _section("(e) 同じ子を2つの親に登録すると ValidationError になるか")
-    child = LlmAgent(name="child", model="gemini-2.5-flash", instruction="x")
-    LlmAgent(name="p1", model="gemini-2.5-flash", instruction="x", sub_agents=[child])
+    child = LlmAgent(name="child", model=DEFAULT_MODEL, instruction="x")
+    LlmAgent(name="p1", model=DEFAULT_MODEL, instruction="x", sub_agents=[child])
     try:
-        LlmAgent(name="p2", model="gemini-2.5-flash", instruction="x", sub_agents=[child])
+        LlmAgent(name="p2", model=DEFAULT_MODEL, instruction="x", sub_agents=[child])
         print("二重登録: 例外なし（想定外）")
     except Exception as e:  # noqa: BLE001
         print(f"二重登録: {type(e).__name__}: {str(e)[:160]}")

@@ -10,10 +10,8 @@ from typing import Callable
 from google.adk.agents import BaseAgent, LlmAgent, LoopAgent, ParallelAgent, SequentialAgent
 
 from ch05 import s5_5_helpdesk as s55
-from common.harness import has_api_key  # noqa: F401
+from common.harness import DEFAULT_MODEL, LIGHT_MODEL, has_api_key  # noqa: F401
 from common.runner import Lab, TurnLog, section  # noqa: F401
-
-DEFAULT_MODEL = "gemini-2.5-flash"
 
 # 第5章のヘルプデスクと同じ問い合わせ例。
 Q_SHINSEI = "来月から週4日リモートワークにしたいのですが、申請できますか。"
@@ -47,7 +45,7 @@ def build_helpdesk(
 ) -> LlmAgent:
     """s5_5 と同じ4担当構成のヘルプデスクを新しく組む。
 
-    models: エージェント名 → モデル文字列。"*" が既定。未指定は gemini-2.5-flash。
+    models: エージェント名 → モデル文字列。"*" が既定。未指定は common.harness の DEFAULT_MODEL。
     instruction: 一次受付の分類基準を差し替える（既定は s5_5 の HELPDESK_INSTRUCTION）。
     tool_wrapper: 各 LlmAgent の tools を包む関数（シャドー運用のスタブ化などに使う）。
     """

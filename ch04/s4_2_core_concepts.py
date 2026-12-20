@@ -13,11 +13,12 @@ import asyncio
 from google.adk.agents import LlmAgent
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # (a) 最小構成のエージェント。
 root_agent = LlmAgent(
     name="minimal_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="あなたは簡潔に答えるアシスタントです。1文で答えてください。",
 )
 
@@ -79,7 +80,7 @@ async def check_d_state_vs_history(lab: Lab) -> None:
     # output_key を付けたエージェント。最終応答が state に写る。
     keyed_agent = LlmAgent(
         name="keyed_agent",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         instruction="ユーザーの言った動物名だけを1語で出力せよ。",
         output_key="last_animal",
     )

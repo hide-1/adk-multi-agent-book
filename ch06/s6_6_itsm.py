@@ -8,7 +8,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-from common.harness import has_api_key
+from common.harness import DEFAULT_MODEL, has_api_key
 from common.runner import Lab, section
 
 from google.adk.agents import LlmAgent, SequentialAgent
@@ -107,7 +107,7 @@ FAQ_INSTRUCTION_V6 = FAQ_INSTRUCTION.replace(
 
 faq_agent = LlmAgent(
     name="faq_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="A社の社内規程に関するFAQに答えるエージェント。どの専門担当にも当てはまらない問い合わせの受け皿。",
     instruction=FAQ_INSTRUCTION_V6,
     tools=[search_faq, create_ticket],
@@ -118,7 +118,7 @@ faq_agent = LlmAgent(
 # ---------------------------------------------------------------- (b) 承認キューへの起票（6.6.2）
 shinsei_extractor = LlmAgent(
     name="shinsei_extractor",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請内容の要点を抜き出す。",
     instruction="""ユーザーの問い合わせから、何をしたいのか（申請の種類と希望条件)を
 2行以内で抜き出してください。判断や回答はしないこと。""",
@@ -127,7 +127,7 @@ shinsei_extractor = LlmAgent(
 
 shinsei_checker = LlmAgent(
     name="shinsei_checker",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請内容に関わる規程を照会する。",
     instruction="""申請内容「{shinsei_summary}」に関わる規程を、必ず lookup_rules ツールで調べてください。
 ヒットした規程のIDと、申請内容に関わる条文の要点だけを出力すること。
@@ -139,7 +139,7 @@ shinsei_checker = LlmAgent(
 
 shinsei_writer = LlmAgent(
     name="shinsei_writer",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請可否の回答を作る。",
     instruction="""申請内容と規程照会の結果から、申請者向けの回答を作ってください。
 
@@ -164,7 +164,7 @@ DISPATCHER_INSTRUCTION = """回答「{shinsei_answer}」を確認してくださ
 
 shinsei_dispatcher = LlmAgent(
     name="shinsei_dispatcher",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="人の承認が必要な申請を承認キューへ起票する。",
     instruction=DISPATCHER_INSTRUCTION,
     include_contents="none",
@@ -200,14 +200,14 @@ def make_shinsei_flow_v2() -> SequentialAgent:
         sub_agents=[
             LlmAgent(
                 name="shinsei_extractor",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=shinsei_extractor.description,
                 instruction=shinsei_extractor.instruction,
                 output_key="shinsei_summary",
             ),
             LlmAgent(
                 name="shinsei_checker",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=shinsei_checker.description,
                 instruction=shinsei_checker.instruction,
                 include_contents="none",
@@ -216,7 +216,7 @@ def make_shinsei_flow_v2() -> SequentialAgent:
             ),
             LlmAgent(
                 name="shinsei_writer",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=shinsei_writer.description,
                 instruction=shinsei_writer.instruction,
                 include_contents="none",
@@ -224,7 +224,7 @@ def make_shinsei_flow_v2() -> SequentialAgent:
             ),
             LlmAgent(
                 name="shinsei_dispatcher",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=shinsei_dispatcher.description,
                 instruction=DISPATCHER_INSTRUCTION_V2,
                 include_contents="none",
@@ -239,7 +239,7 @@ def make_helpdesk() -> LlmAgent:
     """ticket_agent を足した一次受付（受け皿と2体だけで組む）。"""
     return LlmAgent(
         name="helpdesk_agent",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="社内ヘルプデスクの一次受付。問い合わせを分類し、担当へ委譲する。",
         instruction="""あなたはA社・社内ヘルプデスクの一次受付です。
 問い合わせを分類し、担当エージェントへ委譲してください。自分では回答しないこと。
@@ -251,14 +251,14 @@ def make_helpdesk() -> LlmAgent:
         sub_agents=[
             LlmAgent(
                 name="ticket_agent",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=ticket_agent.description,
                 instruction=ticket_agent.instruction,
                 tools=[get_ticket],
             ),
             LlmAgent(
                 name="faq_agent",
-                model="gemini-2.5-flash",
+                model=DEFAULT_MODEL,
                 description=faq_agent.description,
                 instruction=FAQ_INSTRUCTION_V6,
                 tools=[search_faq, create_ticket],

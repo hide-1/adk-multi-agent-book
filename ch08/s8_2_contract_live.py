@@ -7,7 +7,7 @@
 
 import asyncio
 import json
-from common.harness import has_api_key
+from common.harness import DEFAULT_MODEL, has_api_key
 
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
@@ -62,7 +62,7 @@ async def deterministic():
 async def online():
     schema = Critique.model_json_schema()
     schema.pop('additionalProperties')
-    agent = LlmAgent(name='Critic', model='gemini-2.5-flash', include_contents='none',
+    agent = LlmAgent(name='Critic', model=DEFAULT_MODEL, include_contents='none',
         instruction='与えられた成果物を批評し、スコアと判定を返せ。',
         generate_content_config=types.GenerateContentConfig(
             response_mime_type='application/json', response_json_schema=schema),

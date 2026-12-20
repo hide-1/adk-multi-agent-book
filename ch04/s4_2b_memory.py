@@ -16,13 +16,14 @@ from google.adk.memory import InMemoryMemoryService
 from google.adk.tools import load_memory, preload_memory
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 USER = "memory-user"
 
 # load_memory を持つエージェント。
 recall_agent = LlmAgent(
     name="recall_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "あなたはユーザーの過去の会話を覚えているアシスタントです。"
         "過去の会話に関する質問をされたら、必ず load_memory ツールで検索してから答えてください。"
@@ -34,7 +35,7 @@ recall_agent = LlmAgent(
 # preload_memory を持つエージェント（比較用）。
 preload_agent = LlmAgent(
     name="preload_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "あなたはユーザーの過去の会話を覚えているアシスタントです。"
         "与えられた過去の会話から分かることだけを答え、分からなければ「記憶にありません」と答えてください。"
@@ -44,7 +45,7 @@ preload_agent = LlmAgent(
 
 plain_agent = LlmAgent(
     name="plain_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction="簡潔に答えてください。",
 )
 

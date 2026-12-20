@@ -6,7 +6,7 @@
 """
 
 import asyncio
-from common.harness import has_api_key
+from common.harness import DEFAULT_MODEL, has_api_key
 from google.adk.agents import LlmAgent
 from google.adk.runners import Runner
 from google.adk.sessions import InMemorySessionService
@@ -23,7 +23,7 @@ async def case(confirmed):
     calls.clear()
     service = InMemorySessionService()
     await service.create_session(app_name='approval', user_id='u', session_id='s')
-    agent = LlmAgent(name='agent', model='gemini-2.5-flash', tools=[update_record],
+    agent = LlmAgent(name='agent', model=DEFAULT_MODEL, tools=[update_record],
         instruction='Always call update_record for the requested update. After a tool response, report its status accurately.')
     runner = Runner(app_name='approval', agent=agent, session_service=service, plugins=[ApprovalPlugin()])
     request = None

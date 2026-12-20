@@ -15,6 +15,7 @@ from google.adk.agents import LlmAgent, LoopAgent, ParallelAgent, SequentialAgen
 from google.adk.tools import exit_loop
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 
 # ---------------------------------------------------------------- (d) 非推奨警告の観察
@@ -31,7 +32,7 @@ def check_deprecation_warnings() -> None:
 # ---------------------------------------------------------------- (a) SequentialAgent
 summarizer = LlmAgent(
     name="summarizer",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="問い合わせ文から要点を抜き出す。",
     instruction="ユーザーの問い合わせ文から、対象物と困りごとを1行で抜き出してください。",
     output_key="summary",
@@ -39,7 +40,7 @@ summarizer = LlmAgent(
 
 classifier = LlmAgent(
     name="classifier",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="要点を緊急度で分類する。",
     instruction="""次の要点を「高」「中」「低」のどれかの緊急度に分類し、
 緊急度と理由を1行で出力してください。
@@ -51,7 +52,7 @@ classifier = LlmAgent(
 
 responder = LlmAgent(
     name="responder",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="要点と緊急度から一次回答を作る。",
     instruction="""次の要点と緊急度をもとに、社員向けの一次回答を3行以内で作ってください。
 
@@ -89,7 +90,7 @@ async def scenario_a() -> None:
 def make_checker(name: str, desc: str, inst: str, key: str) -> LlmAgent:
     return LlmAgent(
         name=name,
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description=desc,
         instruction=inst,
         output_key=key,
@@ -122,7 +123,7 @@ fanout = ParallelAgent(
 
 merger = LlmAgent(
     name="merger",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="3つの観点を1つの回答に統合する。",
     instruction="""次の3つの観点を統合し、社員向けの確認事項リストを箇条書き3点で出力してください。
 
@@ -182,7 +183,7 @@ def make_loop(critic_instruction: str, max_iterations: int) -> LoopAgent:
     """(c-2) 用。批評指示と上限を差し替えた別インスタンスを作る。"""
     drafter_ = LlmAgent(
         name="drafter",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="案内文のドラフトを書く・直す。",
         instruction=DRAFTER_INSTRUCTION,
         include_contents="none",
@@ -190,7 +191,7 @@ def make_loop(critic_instruction: str, max_iterations: int) -> LoopAgent:
     )
     critic_ = LlmAgent(
         name="critic",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="ドラフトを審査し、合格なら exit_loop を呼ぶ。",
         instruction=critic_instruction,
         include_contents="none",
@@ -207,7 +208,7 @@ def make_loop(critic_instruction: str, max_iterations: int) -> LoopAgent:
 # (c-1) で実行する基本構成。
 drafter = LlmAgent(
     name="drafter",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="案内文のドラフトを書く・直す。",
     instruction="""社内向け案内文を作る担当です。
 {draft?} が空ならユーザーの依頼から初稿を書いてください。
@@ -221,7 +222,7 @@ drafter = LlmAgent(
 
 critic = LlmAgent(
     name="critic",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="ドラフトを審査し、合格なら exit_loop を呼ぶ。",
     instruction=CRITIC_PASSABLE,
     include_contents="none",

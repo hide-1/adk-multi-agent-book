@@ -22,6 +22,7 @@ from google.adk.plugins import BasePlugin
 from google.adk.sessions import InMemorySessionService, Session
 
 from ch09._helpdesk import Q_FUKUGOU, Lab, build_helpdesk, has_api_key, iter_llm_agents, section
+from common.harness import DEFAULT_MODEL
 
 FANOUT = ("faq_lookup", "rules_lookup", "tickets_lookup")
 
@@ -114,7 +115,7 @@ async def offline() -> None:
     def ctx(inv: str, name: str) -> CallbackContext:
         return CallbackContext(ic(inv, name))
 
-    req, resp = LlmRequest(model="gemini-2.5-flash"), LlmResponse()
+    req, resp = LlmRequest(model=DEFAULT_MODEL), LlmResponse()
     n = 3
     for i in range(n):  # 3件の分類は逐次、fanout は3件×3本が同時に飛ぶ最悪ケースを模擬
         await counter.before_model_callback(callback_context=ctx(f"e-{i}", "helpdesk_agent"), llm_request=req)

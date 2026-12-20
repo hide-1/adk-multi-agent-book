@@ -22,7 +22,22 @@ from google.adk.runners import Runner  # noqa: E402
 from google.adk.sessions import InMemorySessionService  # noqa: E402
 from google.genai import types  # noqa: E402
 
-DEFAULT_MODEL = os.environ.get("LAB_MODEL", "gemini-2.5-flash")
+
+
+def _env_model(names: tuple[str, ...], default: str) -> str:
+    """names を先頭から順に見て、空白だけでない最初の値を返す。なければ default。"""
+    for name in names:
+        value = os.environ.get(name, "").strip()
+        if value:
+            return value
+    return default
+
+
+# 全章のモデルはここ 1 か所で決まる。差し替えは .env（または環境変数）で行う。
+# GEMINI_MODEL → 旧名 LAB_MODEL → 既定、の順に採用する。
+DEFAULT_MODEL = _env_model(("GEMINI_MODEL", "LAB_MODEL"), "gemini-3.6-flash")
+# 分類・抽出・照会など軽量な役割用（第9章 9.4 のモデル振り分けで使う）。
+LIGHT_MODEL = _env_model(("GEMINI_LIGHT_MODEL",), "gemini-3.5-flash-lite")
 
 
 

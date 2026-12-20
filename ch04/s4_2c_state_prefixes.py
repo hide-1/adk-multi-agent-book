@@ -14,6 +14,7 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import ToolContext
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 
 def remember_all_scopes(tool_context: ToolContext) -> dict:
@@ -45,7 +46,7 @@ def read_all_scopes(tool_context: ToolContext) -> dict:
 
 state_agent = LlmAgent(
     name="state_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "ユーザーから何か言われたら、まず remember_all_scopes ツールを1回呼び、"
         "続けて read_all_scopes ツールを1回呼び、その後『記録しました』とだけ答えてください。"

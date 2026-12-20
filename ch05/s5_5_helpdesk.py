@@ -15,6 +15,7 @@ from google.adk.tools import exit_loop
 
 from ch04.s4_5_faq_agent import FAQ_DB, SEARCH_LOG, search_faq
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # ---------------------------------------------------------------- モックナレッジ
 RULE_DB: list[dict] = [
@@ -126,7 +127,7 @@ def search_tickets(query: str) -> dict:
 # ---------------------------------------------------------------- 担当1: 契約・申請（Sequential）
 shinsei_extractor = LlmAgent(
     name="shinsei_extractor",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請内容の要点を抜き出す。",
     instruction="""ユーザーの問い合わせから、何をしたいのか（申請の種類と希望条件)を
 2行以内で抜き出してください。判断や回答はしないこと。""",
@@ -135,7 +136,7 @@ shinsei_extractor = LlmAgent(
 
 shinsei_checker = LlmAgent(
     name="shinsei_checker",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請内容に関わる規程を照会する。",
     instruction="""申請内容「{shinsei_summary}」に関わる規程を、必ず lookup_rules ツールで調べてください。
 ヒットした規程のIDと、申請内容に関わる条文の要点だけを出力すること。
@@ -147,7 +148,7 @@ shinsei_checker = LlmAgent(
 
 shinsei_writer = LlmAgent(
     name="shinsei_writer",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="申請可否の回答を作る。",
     instruction="""申請内容と規程照会の結果から、申請者向けの回答を作ってください。
 
@@ -169,7 +170,7 @@ shinsei_flow = SequentialAgent(
 # ---------------------------------------------------------------- 担当2: IT技術質問（Loop）
 it_diagnoser = LlmAgent(
     name="it_diagnoser",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="ITトラブルの原因と対処の仮説を立てる。",
     instruction="""ITトラブルの診断係です。search_it_kb ツールでナレッジを検索し、
 原因の仮説と対処手順をまとめてください。
@@ -184,7 +185,7 @@ it_diagnoser = LlmAgent(
 
 it_checker = LlmAgent(
     name="it_checker",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="診断が回答として十分かを判定する。",
     instruction="""次の診断が、ユーザーへの回答として十分かを判定してください。
 
@@ -209,7 +210,7 @@ it_troubleshoot = LoopAgent(
 def make_lookup_agent(name: str, desc: str, tool, key: str) -> LlmAgent:
     return LlmAgent(
         name=name,
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description=desc,
         instruction=f"""あなたは情報源の照会係です。質問に自分で答えてはいけません。
 回答できるかどうかの判断もしないこと。やることは次の2つだけです。
@@ -232,7 +233,7 @@ fukugou_fanout = ParallelAgent(
 
 fukugou_merger = LlmAgent(
     name="fukugou_merger",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="3つの情報源の結果を1つの回答に統合する。",
     instruction="""3つの情報源の照会結果から、問い合わせへの回答を作ってください。
 
@@ -270,7 +271,7 @@ FAQ_INSTRUCTION = """あなたはA社の社内FAQ応答アシスタントです�
 
 faq_agent = LlmAgent(
     name="faq_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="A社の社内規程に関するFAQに答えるエージェント。どの専門担当にも当てはまらない問い合わせの受け皿。",
     instruction=FAQ_INSTRUCTION,
     tools=[search_faq],
@@ -291,7 +292,7 @@ HELPDESK_INSTRUCTION = """あなたはA社・社内ヘルプデスクの一次�
 
 helpdesk_agent = LlmAgent(
     name="helpdesk_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     description="社内ヘルプデスクの一次受付。問い合わせを分類し、担当へ委譲する。",
     instruction=HELPDESK_INSTRUCTION,
     sub_agents=[shinsei_flow, it_troubleshoot, fukugou_flow, faq_agent],
@@ -344,7 +345,7 @@ def make_helpdesk_v2() -> LlmAgent:
     faq2 = faq_agent.model_copy(update={"parent_agent": None}, deep=True)
     return LlmAgent(
         name="helpdesk_agent_v2",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="社内ヘルプデスクの一次受付（分類基準の改良版）。",
         instruction=HELPDESK_INSTRUCTION_V2,
         sub_agents=[shinsei2, it2, fukugou2, faq2],

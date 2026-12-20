@@ -14,11 +14,12 @@ from google.adk.agents import LlmAgent
 from google.adk.tools import google_search
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # tools に google_search を1つだけ渡す。
 search_agent = LlmAgent(
     name="search_agent",
-    model="gemini-2.5-flash",
+    model=DEFAULT_MODEL,
     instruction=(
         "あなたは調査アシスタントです。事実を問われたら必ず google_search で調べ、"
         "分かったことを3行以内で答えてください。"

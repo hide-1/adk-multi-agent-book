@@ -17,6 +17,7 @@ from google.adk.runners import Runner
 from google.genai import types
 
 from common.runner import Lab, section
+from common.harness import DEFAULT_MODEL
 
 # ---------------------------------------------------------------- (a-1) 代替経路
 def lookup_contract_db(query: str) -> dict:
@@ -35,7 +36,7 @@ def lookup_contract_db(query: str) -> dict:
 def make_fallback_pair() -> tuple[LlmAgent, LlmAgent]:
     contract_desk = LlmAgent(
         name="contract_desk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="契約・規程の問い合わせを担当。",
         instruction="""契約・規程の担当です。必ず lookup_contract_db ツールで規程を調べてから答えてください。
 ツールが status: error を返したら、自分では答えず transfer_to_agent で general_desk へ引き継ぐこと。""",
@@ -43,7 +44,7 @@ def make_fallback_pair() -> tuple[LlmAgent, LlmAgent]:
     )
     general_desk = LlmAgent(
         name="general_desk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="どの担当にも当てはまらない、または担当が対応できない問い合わせの受け皿。",
         instruction="""汎用の受け皿担当です。専門の担当が使うシステムに障害が起きている可能性があります。
 規程の内容は答えず、「現在システムの問題で規程を確認できない」ことを伝え、
@@ -56,7 +57,7 @@ async def scenario_a1() -> None:
     contract_desk, general_desk = make_fallback_pair()
     router = LlmAgent(
         name="router",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせの一次受付。",
         instruction="契約・規程の質問は contract_desk へ委譲する。自分では答えない。",
         sub_agents=[contract_desk, general_desk],
@@ -90,14 +91,14 @@ async def scenario_a2() -> None:
     FLAKY_CALLS.clear()
     inventory_desk = LlmAgent(
         name="inventory_desk",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="備品の在庫照会を担当。",
         instruction="lookup_inventory ツールで在庫を調べて答える。冒頭に「[在庫]」と付ける。",
         tools=[lookup_inventory],
     )
     router = LlmAgent(
         name="router2",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="問い合わせの一次受付。",
         instruction="備品在庫の質問は inventory_desk へ委譲する。自分では答えない。",
         sub_agents=[inventory_desk],
@@ -138,14 +139,14 @@ def check_rule_dict(topic: str) -> dict:
 def make_pipeline(rule_tool) -> SequentialAgent:
     extractor = LlmAgent(
         name="extractor",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="申請内容の要点を抜き出す。",
         instruction="ユーザーの申請内容から、何の申請かを1行で抜き出してください。",
         output_key="request_summary",
     )
     rule_checker = LlmAgent(
         name="rule_checker",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="規程を照会する。",
         instruction="""申請「{request_summary}」について、ツールで規程を照会してください。
 ツールが status: error を返したら、「規程照会不可: 」に続けてエラー内容を1行で出力すること。""",
@@ -155,7 +156,7 @@ def make_pipeline(rule_tool) -> SequentialAgent:
     )
     answerer = LlmAgent(
         name="answerer",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="回答を作る。",
         instruction="""申請「{request_summary}」への回答を作ってください。規程照会の結果は「{rule_result}」です。
 照会結果が「規程照会不可」で始まる場合は、規程の内容には触れず、
@@ -222,7 +223,7 @@ def search_tickets(query: str) -> dict:
 def make_source_agent(name: str, desc: str, tool, key: str) -> LlmAgent:
     return LlmAgent(
         name=name,
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description=desc,
         instruction=f"""あなたは情報源の照会係です。質問に自分で答えてはいけません。
 回答できるかどうかの判断もしないこと。やることは次の2つだけです。
@@ -245,7 +246,7 @@ async def scenario_b3() -> None:
     )
     reporter = LlmAgent(
         name="reporter",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="検索結果を統合して回答を作る。",
         instruction="""3つの情報源の結果からユーザーへの回答を作ってください。
 「取得不可」の情報源があれば、その内容は推測で補わず、
@@ -272,7 +273,7 @@ FAQ: {faq_hits}
 async def scenario_c() -> None:
     slow_stage = LlmAgent(
         name="slow_stage",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="時間のかかる段（検証用にタイムアウトを極端に短くする）。",
         instruction="ユーザーの依頼内容を要約してください。",
         output_key="slow_summary",
@@ -280,7 +281,7 @@ async def scenario_c() -> None:
     )
     next_stage = LlmAgent(
         name="next_stage",
-        model="gemini-2.5-flash",
+        model=DEFAULT_MODEL,
         description="後段。",
         instruction="「{slow_summary}」に一言添えてください。",
         include_contents="none",
