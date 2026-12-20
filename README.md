@@ -38,7 +38,7 @@ python -m ch02.s2_3_sequential
 
 書籍本文では執筆時点の `gemini-2.5-flash` / `gemini-2.5-flash-lite` を使っていますが、廃止・移行に伴い本リポジトリでは `gemini-3.6-flash`（標準）と `gemini-3.5-flash-lite`（軽量）を既定にしています（第7章のテストは固定応答モデルを使用します）。
 
-全章のモデル指定は [`common/harness.py`](common/harness.py) に集約しているため、別モデルを試したい場合や将来モデルが変わった場合も、`.env`（またはシェル環境変数）の 2 変数を書き換えるだけで全サンプルに反映されます。
+各章のサンプルのモデル指定は共通ハーネス [`common/harness.py`](common/harness.py) に集約しているため、別モデルを試したい場合や将来モデルが変わった場合も、`.env`（またはシェル環境変数）の 2 変数を書き換えるだけで、ハーネス経由で動くサンプルすべてに反映されます。4.1 節の `adk` CLI 例だけはハーネスを通らないので、`--model` の値を直接書き換えてください（[第4章 README](ch04/README.md)）。
 
 ```dotenv
 GEMINI_MODEL=gemini-3.6-flash
